@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FaEdit, FaTrash, FaEye, FaEyeSlash, FaHeart, FaExternalLinkAlt, FaCheck, FaCopy } from 'react-icons/fa';
 import StatusBadge from './StatusBadge';
 import AnimatedButton from './AnimatedButton';
+import { isProductSold } from '../../utils/soldState';
 
 const PLACEHOLDER = '/placeholder.png';
 
@@ -199,9 +200,15 @@ const ProductGridCard = ({
             <AnimatedButton variant="primary" size="sm" onClick={() => onEdit(product)} className="flex-1">
               <FaEdit className="text-xs" /> Edit
             </AnimatedButton>
-            <AnimatedButton variant="secondary" size="sm" onClick={() => onToggleStatus(product)} className="flex-1">
-              {product.status === 'available' ? 'Reserve' : 'Make Available'}
-            </AnimatedButton>
+            {isProductSold(product) ? (
+              <span className="flex-1 inline-flex items-center justify-center rounded-lg bg-red-50 text-red-700 text-xs font-semibold px-2">
+                Sold{product.sold_at ? ` · ${formatDate(product.sold_at)}` : ''}
+              </span>
+            ) : (
+              <AnimatedButton variant="secondary" size="sm" onClick={() => onToggleStatus(product)} className="flex-1">
+                {product.status === 'available' ? 'Reserve' : 'Make Available'}
+              </AnimatedButton>
+            )}
           </div>
         )}
       </div>

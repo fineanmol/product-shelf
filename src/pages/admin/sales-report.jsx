@@ -15,7 +15,8 @@ import LoadingSpinner from "../../components/ui/LoadingSpinner";
 import ExportCSVButton from "../../components/shared/ExportCSVButton";
 import { getCurrentUserRole } from "../../utils/permissions";
 import { getSoldProducts } from "../../services/productsService";
-import { currencySymbols } from "../../utils/utils";
+import { currencySymbols, normalizePrice } from "../../utils/utils";
+import { resolveSoldPrice } from "../../utils/soldState";
 import { showToast } from "../../utils/showToast";
 
 const formatMoney = (amount, currency) => {
@@ -64,7 +65,13 @@ const SalesReport = () => {
   const rows = useMemo(() => {
     return products.map((product) => {
       const { timestamp, approx } = resolveSaleDate(product);
-      return { product, saleTimestamp: timestamp, saleDateApprox: approx };
+      return {
+        product,
+        soldPrice: resolveSoldPrice(product),
+        listPrice: normalizePrice(product.price),
+        saleTimestamp: timestamp,
+        saleDateApprox: approx,
+      };
     });
   }, [products]);
 
@@ -73,7 +80,7 @@ const SalesReport = () => {
     sorted.sort((a, b) => {
       let diff;
       if (sortBy === "price") {
-        diff = (a.product.price || 0) - (b.product.price || 0);
+        diff = a.soldPrice - b.soldPrice;
       } else {
         diff = (a.saleTimestamp || 0) - (b.saleTimestamp || 0);
       }
@@ -103,17 +110,18 @@ const SalesReport = () => {
   // as a single total, but stays correct if that ever changes.
   const totals = useMemo(() => {
     const byCurrency = {};
-    for (const { product } of rows) {
+    for (const { product, soldPrice } of rows) {
       const currency = product.currency || "EUR";
-      byCurrency[currency] = (byCurrency[currency] || 0) + (Number(product.price) || 0);
+      byCurrency[currency] = (byCurrency[currency] || 0) + soldPrice;
     }
     return byCurrency;
   }, [rows]);
 
   const csvData = useMemo(() => {
-    return sortedRows.map(({ product, saleTimestamp, saleDateApprox }) => ({
+    return sortedRows.map(({ product, soldPrice, listPrice, saleTimestamp, saleDateApprox }) => ({
       title: product.title || "",
-      price: product.price ?? "",
+      sold_price: soldPrice,
+      list_price: listPrice,
       currency: product.currency || "EUR",
       sold_date: saleTimestamp ? new Date(saleTimestamp).toLocaleDateString() : "",
       approx_date: saleDateApprox ? "yes" : "no",
@@ -122,7 +130,7 @@ const SalesReport = () => {
     }));
   }, [sortedRows]);
 
-  const csvHeaders = ["title", "price", "currency", "sold_date", "approx_date", "admin_note", "seller"];
+  const csvHeaders = ["title", "sold_price", "list_price", "currency", "sold_date", "approx_date", "admin_note", "seller"];
 
   if (loading) {
     return (
@@ -204,7 +212,7 @@ const SalesReport = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
-                  {sortedRows.map(({ product, saleTimestamp, saleDateApprox }) => (
+                  {sortedRows.map(({ product, soldPrice, listPrice, saleTimestamp, saleDateApprox }) => (
                     <tr key={product.id} className="hover:bg-stone-50/60 transition-colors">
                       <td className="px-4 py-3 max-w-[260px]">
                         <p className="font-semibold text-stone-900 truncate text-sm" title={product.title}>
@@ -212,7 +220,15 @@ const SalesReport = () => {
                         </p>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap font-semibold text-brand-navy">
-                        {formatMoney(product.price, product.currency)}
+                        {formatMoney(soldPrice, product.currency)}
+                        {listPrice > 0 && listPrice !== soldPrice && (
+                          <span
+                            className="block text-caption font-normal text-stone-400 line-through"
+                            title="Listing price"
+                          >
+                            {formatMoney(listPrice, product.currency)}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-stone-700">
                         {saleTimestamp ? (

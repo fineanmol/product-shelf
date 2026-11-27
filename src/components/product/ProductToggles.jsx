@@ -1,6 +1,7 @@
 // src/components/forms/ProductToggles.jsx
 import React from "react";
 import ToggleSwitch from "./ToggleSwitch";
+import { isProductSold } from "../../utils/soldState";
 
 const ProductToggles = ({ formData, setFormData, canEdit }) => (
   <div className="flex justify-around flex-wrap gap-4">
@@ -13,7 +14,9 @@ const ProductToggles = ({ formData, setFormData, canEdit }) => (
           status: prev.status === "available" ? "reserved" : "available",
         }))
       }
-      disabled={!canEdit}
+      // A sold product's status is driven by "Mark as Sold Out"; flipping it
+      // here would leave sold_out/sold_at behind on an "available" product.
+      disabled={!canEdit || isProductSold(formData)}
     />
 
     <ToggleSwitch
