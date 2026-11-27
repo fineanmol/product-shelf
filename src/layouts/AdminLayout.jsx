@@ -17,6 +17,7 @@ import ProfileImage from "../components/shared/ProfileImage";
 import GlassModal from "../components/ui/GlassModal";
 import FeedbackModal from "../components/FeedbackModal";
 import { showToast } from "../utils/showToast";
+import { publishSellerPhone } from "../services/sellerContact";
 
 function AdminLayout() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -134,7 +135,15 @@ function AdminLayout() {
         updatedAt: Date.now(),
       });
 
-      showToast("✅ Profile updated successfully");
+      // 4. Publish the WhatsApp number where shoppers can read it (users/$uid
+      //    is private). Best-effort: the profile itself is already saved.
+      try {
+        await publishSellerPhone(db, updatedUser.uid, editPhone);
+        showToast("✅ Profile updated successfully");
+      } catch (phoneErr) {
+        console.error("Could not publish WhatsApp number:", phoneErr);
+        showToast("⚠️ Profile saved, but the WhatsApp number couldn't be shown to buyers");
+      }
       setShowProfileModal(false);
     } catch (error) {
       console.error("Error updating profile:", error);

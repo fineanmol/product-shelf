@@ -19,7 +19,19 @@ import {
   reassignProductOwner,
 } from "../../services/productsService";
 import GlassModal from "../../components/ui/GlassModal";
+import {
+  isProductSold,
+  markSoldFields,
+  clearSoldFields,
+  withoutSoldFields,
+} from "../../utils/soldState";
+import { PRIVATE_FIELDS } from "../../utils/buildProductPayload";
 import ProfileImage from "../../components/shared/ProfileImage";
+
+// A duplicate is a new listing: it must not copy another product's internal
+// notes or floor price (legacy copies may still sit on the public node).
+const withoutPrivateFields = (product) =>
+  Object.fromEntries(Object.entries(product).filter(([k]) => !PRIVATE_FIELDS.includes(k)));
 
 const Products = () => {
   const navigate = useNavigate();
@@ -132,7 +144,7 @@ const Products = () => {
   const handleDuplicateProduct = async (product) => {
     try {
       const newProduct = {
-        ...product,
+        ...withoutPrivateFields(withoutSoldFields(product)),
         title: `${product.title} (Copy)`,
         timestamp: Date.now(),
         visible: true,
@@ -187,6 +199,9 @@ const Products = () => {
   };
 
   const handleToggleStatus = async (product) => {
+    // Sold products change status only via "Unmark" / the edit form, so the
+    // sold fields are cleared together with the status.
+    if (isProductSold(product)) return;
     const newStatus = product.status === "available" ? "reserved" : "available";
     try {
       await updateProduct(product.id, {
@@ -234,9 +249,12 @@ const Products = () => {
 
   // ── Individual bulk action handlers ─────────────────────────────────────────
   const handleBulkDelete = () => confirmBulk('delete', async () => {
+    // Look owners up in the full list: selections survive filter changes, and
+    // an owner missing here would corrupt products_by_owner.
     await Promise.allSettled([...selectedIds].map((id) => {
-      const product = selectedProducts.find((p) => p.id === id);
-      return deleteProduct(id, product?.added_by);
+      const product = products.find((p) => p.id === id);
+      if (!product) return Promise.reject(new Error(`Product ${id} not loaded`));
+      return deleteProduct(id, product.added_by);
     }));
     showToast(`✅ ${selectedIds.size} product${selectedIds.size !== 1 ? 's' : ''} deleted`);
     setSelectedIds(new Set());
@@ -257,29 +275,38 @@ const Products = () => {
     fetchProducts();
   });
 
-  const handleBulkMarkAvailable = () => confirmBulk('available', async () => {
-    await Promise.allSettled([...selectedIds].map((id) => updateProduct(id, { status: 'available', updatedAt: Date.now() })));
-    showToast(`✅ ${selectedIds.size} product${selectedIds.size !== 1 ? 's' : ''} marked available`);
+  // Sold items keep their sale record: Available/Reserved only change unsold
+  // items, and "Unmark" is the explicit way to un-sell.
+  const bulkSetStatus = async (status) => {
+    const ids = [...selectedIds];
+    const unsold = ids.filter((id) => !isProductSold(products.find((p) => p.id === id)));
+    const skipped = ids.length - unsold.length;
+    await Promise.allSettled(unsold.map((id) => updateProduct(id, { status, updatedAt: Date.now() })));
+    showToast(
+      `✅ ${unsold.length} product${unsold.length !== 1 ? 's' : ''} marked ${status}` +
+        (skipped ? ` · ${skipped} sold item${skipped !== 1 ? 's' : ''} left unchanged (use Unmark)` : '')
+    );
     setSelectedIds(new Set());
     fetchProducts();
-  });
+  };
 
-  const handleBulkMarkReserved = () => confirmBulk('reserved', async () => {
-    await Promise.allSettled([...selectedIds].map((id) => updateProduct(id, { status: 'reserved', updatedAt: Date.now() })));
-    showToast(`✅ ${selectedIds.size} product${selectedIds.size !== 1 ? 's' : ''} marked reserved`);
-    setSelectedIds(new Set());
-    fetchProducts();
-  });
+  const handleBulkMarkAvailable = () => confirmBulk('available', () => bulkSetStatus('available'));
+
+  const handleBulkMarkReserved = () => confirmBulk('reserved', () => bulkSetStatus('reserved'));
 
   const handleBulkMarkSoldOut = () => confirmBulk('soldOut', async () => {
-    await Promise.allSettled([...selectedIds].map((id) => updateProduct(id, { sold_out: true, status: 'sold', sold_at: Date.now(), updatedAt: Date.now() })));
+    const now = Date.now();
+    await Promise.allSettled([...selectedIds].map((id) => {
+      const product = products.find((p) => p.id === id);
+      return updateProduct(id, { ...markSoldFields(product, now), updatedAt: now });
+    }));
     showToast(`✅ ${selectedIds.size} product${selectedIds.size !== 1 ? 's' : ''} marked as sold out`);
     setSelectedIds(new Set());
     fetchProducts();
   });
 
   const handleBulkUnmarkSoldOut = () => confirmBulk('unsoldOut', async () => {
-    await Promise.allSettled([...selectedIds].map((id) => updateProduct(id, { sold_out: false, status: 'available', sold_at: null, updatedAt: Date.now() })));
+    await Promise.allSettled([...selectedIds].map((id) => updateProduct(id, { ...clearSoldFields('available'), updatedAt: Date.now() })));
     showToast(`✅ ${selectedIds.size} product${selectedIds.size !== 1 ? 's' : ''} marked as available`);
     setSelectedIds(new Set());
     fetchProducts();
@@ -290,7 +317,7 @@ const Products = () => {
 
     await Promise.allSettled(duplicatedProducts.map((p) => {
       const newProduct = {
-        ...p,
+        ...withoutPrivateFields(withoutSoldFields(p)),
         title: `${p.title} (Copy)`,
         timestamp: Date.now(),
         visible: true,
@@ -626,10 +653,12 @@ const Products = () => {
                             className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-brand-sky transition-colors">
                             {product.visible !== false ? <FaEye /> : <FaEyeSlash />}
                           </button>
+                          {!isProductSold(product) && (
                           <button onClick={() => handleToggleStatus(product)} title="Toggle Status"
                             className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-amber-500 transition-colors text-[11px] font-semibold">
                             {product.status === 'available' ? 'Rsv' : 'Avl'}
                           </button>
+                          )}
                           <button onClick={() => handleDeleteProduct(product)} title="Delete"
                             className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors">
                             <FaTrash />

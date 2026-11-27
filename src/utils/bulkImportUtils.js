@@ -136,6 +136,19 @@ export const validateRow = (row, defaults = {}) => {
   return { errors, warnings, valid: errors.length === 0 };
 };
 
+const KNOWN_STATUSES = ["available", "reserved", "sold"];
+const TRUE_VALUES = ["true", "yes", "y", "1"];
+const FALSE_VALUES = ["false", "no", "n", "0"];
+
+// Cell value → boolean; unrecognised values fall back to `fallback`.
+export const toBoolean = (value, fallback) => {
+  if (typeof value === "boolean") return value;
+  const v = String(value ?? "").trim().toLowerCase();
+  if (TRUE_VALUES.includes(v)) return true;
+  if (FALSE_VALUES.includes(v)) return false;
+  return fallback;
+};
+
 // ─── Merge defaults into a row ────────────────────────────────────────────────
 export const applyDefaults = (row, customDefaults = {}) => {
   const merged = { ...DEFAULT_VALUES, ...customDefaults, ...row };
@@ -147,10 +160,18 @@ export const applyDefaults = (row, customDefaults = {}) => {
       .map((s) => s.trim())
       .filter(Boolean);
   }
+  // Buyers can't send an interest without a delivery option to pick.
+  if (!Array.isArray(merged.delivery_options) || merged.delivery_options.length === 0) {
+    merged.delivery_options = [...DEFAULT_VALUES.delivery_options];
+  }
 
-  // Normalise visible → boolean
-  if (merged.visible === "true" || merged.visible === true) merged.visible = true;
-  else if (merged.visible === "false" || merged.visible === false) merged.visible = false;
+  // Normalise visible → boolean. Spreadsheets give "FALSE", "No", 0…; any
+  // non-boolean string left as-is would be truthy and publish the product.
+  merged.visible = toBoolean(merged.visible, DEFAULT_VALUES.visible);
+
+  // Normalise status → lowercase known value ("Available" → "available").
+  const status = String(merged.status ?? "").trim().toLowerCase();
+  merged.status = KNOWN_STATUSES.includes(status) ? status : DEFAULT_VALUES.status;
 
   // Normalise price/original_price → number
   if (merged.price) merged.price = parseFloat(merged.price) || 0;

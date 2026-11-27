@@ -13,14 +13,56 @@
 // exact same products_by_owner semantics keep living in one place; this
 // module is just the single call site every UI component now goes through.
 
-import { getDatabase, ref, get, push, update, remove, runTransaction } from "firebase/database";
+import { getDatabase, ref, get, push, update, runTransaction } from "firebase/database";
 import {
   withOwnerIndexOnCreate,
   withOwnerIndexOnDelete,
   withOwnerIndexOnReassign,
 } from "../utils/productOwnerIndex";
+import { isProductSold } from "../utils/soldState";
 
 const productsPath = (id) => `products/${id}`;
+const privatePath = (id) => `product_private/${id}`;
+
+// Private product fields (admin_note, min_price) live in product_private/$id,
+// readable only by the owner and superAdmins. Older products may still carry
+// them on the public node; the private copy wins, the public one is the
+// fallback until the product is saved again or the migration script runs.
+// Returns { ok: true, data } ({} when nothing is stored), or { ok: false }
+// when the read failed. Callers must not treat a failed read as "empty".
+export const getProductPrivate = async (id) => {
+  try {
+    const db = getDatabase();
+    const snap = await get(ref(db, privatePath(id)));
+    return { ok: true, data: snap.exists() ? snap.val() : {} };
+  } catch (err) {
+    console.error(`Could not read private fields for ${id}:`, err);
+    return { ok: false, data: {} };
+  }
+};
+
+// Merges private fields into each product, keeping a legacy public value
+// when no private copy exists. Sets _privateReadFailed when the private node
+// couldn't be read, so an edit form knows not to overwrite it.
+export const withPrivateFields = async (products) =>
+  Promise.all(
+    products.map(async (product) => {
+      const { ok, data } = await getProductPrivate(product.id);
+      return {
+        ...product,
+        admin_note: data.admin_note ?? product.admin_note,
+        min_price: data.min_price ?? product.min_price,
+        ...(ok ? {} : { _privateReadFailed: true }),
+      };
+    })
+  );
+
+// Writes the private fields (merge, not replace). Throws if the write is
+// rejected, so callers can keep the legacy public copy instead.
+export const setProductPrivate = async (id, privateFields) => {
+  const db = getDatabase();
+  await update(ref(db, privatePath(id)), privateFields);
+};
 
 // Fetch a single product by id. Returns null if it doesn't exist.
 export const getProduct = async (id) => {
@@ -85,9 +127,19 @@ export const updateProduct = async (id, patch) => {
 // matching withOwnerIndexOnDelete's existing semantics.
 export const deleteProduct = async (id, ownerUid) => {
   const db = getDatabase();
-  const updates = withOwnerIndexOnDelete({}, id, ownerUid);
-  await update(ref(db), updates);
-  await remove(ref(db, productsPath(id)));
+  // One atomic multi-path update: the product, its owner-index entry and its
+  // private fields go together or not at all (rules are checked against the
+  // data before the update, so the owner check on product_private still sees
+  // products/$id/added_by).
+  const updates = withOwnerIndexOnDelete({ [productsPath(id)]: null }, id, ownerUid);
+  try {
+    await update(ref(db), { ...updates, [privatePath(id)]: null });
+  } catch (err) {
+    // Rules without product_private/ (older deploy) reject that path and with
+    // it the whole update; delete the product without it.
+    console.error(`Delete with private fields refused for ${id}, retrying without:`, err);
+    await update(ref(db), updates);
+  }
 };
 
 // Reassigns a product's owner (e.g. superAdmin assigning a product to a
@@ -115,11 +167,12 @@ export const incrementInterestCount = async (productId) => {
   );
 };
 
-// Fetch every product marked sold (status === 'sold'), for the admin Sales
+// Fetch every product marked sold (status === 'sold' or legacy sold_out), for the admin Sales
 // Report page. Reuses getAllProducts/getOwnedProducts rather than duplicating
 // their Firebase call logic, then filters client-side — same superAdmin vs.
 // owned-only split every other read in this module already follows.
 export const getSoldProducts = async (uid, isSuperAdmin) => {
   const products = isSuperAdmin ? await getAllProducts() : await getOwnedProducts(uid);
-  return products.filter((product) => product.status === "sold");
+  // The report shows internal notes, which live in product_private/$id.
+  return withPrivateFields(products.filter(isProductSold));
 };

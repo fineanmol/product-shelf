@@ -6,8 +6,17 @@ import { getAuth } from "firebase/auth";
 
 import ProductFormFields from "./ProductFormFields";
 import ProductPreview from "./ProductPreview";
-import { buildProductPayload } from "../../utils/buildProductPayload";
-import { createProduct, updateProduct, deleteProduct } from "../../services/productsService";
+import {
+  buildProductPayload,
+  buildPrivatePayload,
+  PRIVATE_FIELDS,
+} from "../../utils/buildProductPayload";
+import {
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  setProductPrivate,
+} from "../../services/productsService";
 import ProductToggles from "./ProductToggles";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { FaSave, FaPlus, FaEye, FaTrash, FaArrowLeft } from "react-icons/fa";
@@ -90,6 +99,12 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
       showToast("❌ Please enter a valid price");
       return false;
     }
+
+    // Buyers must pick a delivery method to send an interest.
+    if (!Array.isArray(formData.delivery_options) || formData.delivery_options.length === 0) {
+      showToast("❌ Select at least one delivery option (Shipping or Pickup)");
+      return false;
+    }
     return true;
   };
 
@@ -104,15 +119,39 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
       const user = auth.currentUser;
 
       if (isEditMode) {
-        // Update existing product
         const payload = buildProductPayload(formData, null, false);
+        const privateFields = buildPrivatePayload(formData, false);
+        if (product._privateReadFailed) {
+          // The stored notes couldn't be loaded, so the form doesn't know
+          // them: touch neither the private node nor the public copies.
+          PRIVATE_FIELDS.forEach((key) => delete payload[key]);
+          showToast("⚠️ Internal notes couldn't be loaded, so they weren't changed");
+        } else {
+          // Private copy first. Only once it is stored may the public copy be
+          // removed (the payload nulls admin_note/min_price); if it is
+          // refused, keep the values on the public node so nothing is lost.
+          try {
+            await setProductPrivate(product.id, privateFields);
+          } catch (privErr) {
+            console.error("Private fields not saved, keeping public copy:", privErr);
+            PRIVATE_FIELDS.forEach((key) => {
+              payload[key] = privateFields[key] ?? null;
+            });
+          }
+        }
         await updateProduct(product.id, payload);
         showToast("✅ Product updated successfully");
         onRefresh?.();
       } else {
-        // Create new product
         const payload = buildProductPayload(formData, user, true);
-        await createProduct(payload, user.uid);
+        const privateFields = buildPrivatePayload(formData, true);
+        const newId = await createProduct(payload, user.uid);
+        try {
+          await setProductPrivate(newId, privateFields);
+        } catch (privErr) {
+          console.error("Private fields not saved, storing on product:", privErr);
+          await updateProduct(newId, privateFields);
+        }
         showToast("✅ Product added successfully");
         setFormData(initial);
       }

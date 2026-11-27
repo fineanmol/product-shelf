@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getDatabase, ref, get } from "firebase/database";
 import ProductManager from "../../components/product/ProductManager";
+import { withPrivateFields } from "../../services/productsService";
 
 const EditProduct = () => {
   const { id } = useParams();
@@ -15,7 +16,8 @@ const EditProduct = () => {
       const db = getDatabase();
       const snapshot = await get(ref(db, `products/${id}`));
       if (snapshot.exists()) {
-        setProduct({ id, ...snapshot.val() });
+        const [withNotes] = await withPrivateFields([{ id, ...snapshot.val() }]);
+        setProduct(withNotes);
       } else {
         navigate("/admin/products");
       }

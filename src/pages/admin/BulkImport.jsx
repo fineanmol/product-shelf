@@ -22,6 +22,34 @@ import { getAllProducts, getOwnedProducts, createProduct } from "../../services/
 
 const STEPS = ["Upload", "Map Columns", "Validate", "Preview", "Upload"];
 
+// Validates rows in place (sets _status) and groups them for the Validate
+// step. Rows the user skipped keep their "skipped" status.
+const classifyRows = (rows, defaults) => {
+  const valid = [], warnings = [], errors = [];
+  rows.forEach((row) => {
+    if (row._status === "skipped") return;
+    const result = validateRow(row, defaults);
+    const entry = { row, rowIndex: row._rowIndex };
+    if (result.errors.length > 0) {
+      row._status = "error";
+      errors.push({ ...entry, issues: result.errors });
+      if (result.warnings.length > 0) warnings.push({ ...entry, issues: result.warnings });
+    } else if (result.warnings.length > 0) {
+      row._status = "warning";
+      warnings.push({ ...entry, issues: result.warnings });
+    } else {
+      row._status = "valid";
+      valid.push({ ...entry, issues: [] });
+    }
+  });
+  return { valid, warnings, errors };
+};
+
+// Rows that still fail validation are never uploaded: a default can't repair
+// a bad value (e.g. price "-5" would otherwise be stored as 5).
+const isUploadable = (row, skippedRows) =>
+  !skippedRows.has(row._rowIndex) && row._status !== "skipped" && row._status !== "error";
+
 export default function BulkImport() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -94,28 +122,7 @@ export default function BulkImport() {
 
   const goToValidation = () => {
     const rows = applyMapping(parsedData.rows, mapping);
-    const valid = [], warnings = [], errors = [];
-
-    rows.forEach((row) => {
-      const result = validateRow(row, { ...DEFAULT_VALUES, ...customDefaults });
-      const entry = { row, rowIndex: row._rowIndex, issues: [...result.errors, ...result.warnings] };
-      if (!result.valid) {
-        if (result.errors.length > 0) {
-          row._status = "error";
-          errors.push({ ...entry, issues: result.errors });
-        }
-        if (result.warnings.length > 0 && result.errors.length === 0) {
-          row._status = "warning";
-          warnings.push({ ...entry, issues: result.warnings });
-        }
-        if (result.errors.length > 0 && result.warnings.length > 0) {
-          warnings.push({ ...entry, issues: result.warnings });
-        }
-      } else {
-        row._status = "valid";
-        valid.push(entry);
-      }
-    });
+    const { valid, warnings, errors } = classifyRows(rows, { ...DEFAULT_VALUES, ...customDefaults });
 
     setProcessedRows(rows);
     setValidationResults({ valid, warnings, errors });
@@ -126,20 +133,14 @@ export default function BulkImport() {
   const handleDefaultChange = (fieldKey, value) => {
     setCustomDefaults((prev) => ({ ...prev, [fieldKey]: value }));
     setProcessedRows((prev) => {
-      const updated = prev.map((row) => {
-        const result = validateRow(row, { ...DEFAULT_VALUES, ...customDefaults, [fieldKey]: value });
-        if (result.valid || result.errors.length === 0) {
-          return { ...row, _status: result.warnings.length > 0 ? "warning" : "valid" };
-        }
-        return row;
-      });
-      const valid = [], warnings = [], errors = [];
-      updated.forEach((row) => {
-        const entry = { row, rowIndex: row._rowIndex, issues: [] };
-        if (row._status === "error") errors.push(entry);
-        else if (row._status === "warning") warnings.push(entry);
-        else valid.push(entry);
-      });
+      // Re-run the full validation with the new default. Keeping each row's
+      // real issues matters: goToPreview uses them to block rows that a
+      // default can't fix (e.g. a negative price).
+      const updated = prev.map((row) => ({ ...row }));
+      const { valid, warnings, errors } = classifyRows(
+        updated,
+        { ...DEFAULT_VALUES, ...customDefaults, [fieldKey]: value }
+      );
       setValidationResults({ valid, warnings, errors });
       return updated;
     });
@@ -266,7 +267,7 @@ export default function BulkImport() {
 
   const handleUpload = useCallback(async () => {
     const toUpload = processedRows.filter(
-      (row) => !skippedRows.has(row._rowIndex) && row._status !== "skipped"
+      (row) => isUploadable(row, skippedRows)
     );
 
     if (toUpload.length === 0) {
@@ -331,7 +332,7 @@ export default function BulkImport() {
   }, [uploadResults, runUploadBatches, retrying, uploading]);
 
   const uploadableCount = processedRows.filter(
-    (r) => !skippedRows.has(r._rowIndex) && r._status !== "skipped"
+    (r) => isUploadable(r, skippedRows)
   ).length;
   const duplicateCount = processedRows.filter((r) => r._isDuplicate).length;
 
@@ -418,7 +419,7 @@ export default function BulkImport() {
           {step === 4 && (
             <UploadProgressStep
               rows={processedRows.filter(
-                (r) => !skippedRows.has(r._rowIndex) && r._status !== "skipped"
+                (r) => isUploadable(r, skippedRows)
               )}
               results={uploadResults}
               uploading={uploading}

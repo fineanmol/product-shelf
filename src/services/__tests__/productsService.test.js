@@ -159,14 +159,25 @@ describe("productsService", () => {
   });
 
   describe("deleteProduct", () => {
-    it("should null out the owner index entry and remove the product", async () => {
+    it("removes the product, its owner index entry and private fields in one update", async () => {
       await deleteProduct("prod-1", "owner-1");
 
+      expect(update).toHaveBeenCalledTimes(1);
       expect(update).toHaveBeenCalledWith(expect.anything(), {
+        "products/prod-1": null,
+        "products_by_owner/owner-1/prod-1": null,
+        "product_private/prod-1": null,
+      });
+    });
+
+    it("retries without product_private when the rules refuse that path", async () => {
+      update.mockRejectedValueOnce(new Error("PERMISSION_DENIED"));
+      await deleteProduct("prod-1", "owner-1");
+
+      expect(update).toHaveBeenLastCalledWith(expect.anything(), {
+        "products/prod-1": null,
         "products_by_owner/owner-1/prod-1": null,
       });
-      expect(remove).toHaveBeenCalledWith(expect.anything());
-      expect(ref).toHaveBeenCalledWith(expect.anything(), "products/prod-1");
     });
   });
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ref, get, push, set } from "firebase/database";
+import { ref, push, set } from "firebase/database";
+import { getSellerPhone } from "../services/sellerContact";
 import { db, analytics } from "../firebase";
 import { getProduct, incrementInterestCount } from "../services/productsService";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
@@ -59,21 +60,12 @@ const ProductDetails = () => {
           setProduct(productData);
 
           if (productData.added_by) {
-            // Best-effort only: anonymous/non-owner visitors are not
-            // permitted to read another user's record (database.rules.json
-            // restricts users/$uid reads to that user or a superAdmin), so a
-            // permission-denied here is expected for most shoppers and must
-            // not fail the whole product page -- it should just mean no
-            // WhatsApp contact button, which is already how a missing phone
-            // number is handled below.
+            // The seller's WhatsApp number is read from the public
+            // sellers/$uid/phone (users/$uid is private). Best-effort: a
+            // failure just means no WhatsApp button, same as no phone.
             try {
-              const sellerSnap = await get(ref(db, `users/${productData.added_by}`));
-              if (sellerSnap.exists()) {
-                const sellerData = sellerSnap.val();
-                if (sellerData.phone) {
-                  setSellerPhone(sellerData.phone);
-                }
-              }
+              const phone = await getSellerPhone(db, productData.added_by);
+              if (phone) setSellerPhone(phone);
             } catch (sellerErr) {
               console.error("Could not load seller contact info:", sellerErr);
             }
@@ -800,6 +792,8 @@ const ProductDetails = () => {
               }
             } catch (err) {
               console.error("Database update failed for interest submission:", err);
+              // Rethrow so the interest modal shows the failure instead of "Thank You".
+              throw err;
             }
           }}
         />

@@ -186,3 +186,29 @@ describe("bulkImportUtils", () => {
     });
   });
 });
+
+describe("applyDefaults normalisation (spreadsheet values)", () => {
+  it("reads visible case-insensitively so FALSE / No / 0 stay hidden", async () => {
+    const { applyDefaults } = await import("../bulkImportUtils");
+    ["FALSE", "No", "0", "n", false].forEach((v) =>
+      expect(applyDefaults({ title: "x", price: 1, visible: v }).visible).toBe(false)
+    );
+    ["TRUE", "Yes", "1", true].forEach((v) =>
+      expect(applyDefaults({ title: "x", price: 1, visible: v }).visible).toBe(true)
+    );
+  });
+
+  it("lowercases status and falls back to available for unknown values", async () => {
+    const { applyDefaults } = await import("../bulkImportUtils");
+    expect(applyDefaults({ title: "x", price: 1, status: "Reserved" }).status).toBe("reserved");
+    expect(applyDefaults({ title: "x", price: 1, status: "whatever" }).status).toBe("available");
+  });
+
+  it("never leaves a product without a delivery option", async () => {
+    const { applyDefaults } = await import("../bulkImportUtils");
+    expect(applyDefaults({ title: "x", price: 1, delivery_options: "" }).delivery_options).toEqual([
+      "Pick Up",
+      "Shipping",
+    ]);
+  });
+});

@@ -30,11 +30,39 @@
       }
     },
     "interests": {
+      ".read": "auth != null && root.child('superAdmins').child(auth.uid).val() === true",
       "$productId": {
         ".read": "auth != null && (root.child('superAdmins').child(auth.uid).val() === true || root.child('products').child($productId).child('added_by').val() === auth.uid)",
         "$interestId": {
-          ".write": "!data.exists()"
+          ".write": "!data.exists()",
+          "viewed": {
+            ".write": "auth != null && (root.child('superAdmins').child(auth.uid).val() === true || root.child('products').child($productId).child('added_by').val() === auth.uid)",
+            ".validate": "newData.isBoolean()"
+          },
+          "resolved": {
+            ".write": "auth != null && (root.child('superAdmins').child(auth.uid).val() === true || root.child('products').child($productId).child('added_by').val() === auth.uid)",
+            ".validate": "newData.isBoolean()"
+          }
         }
+      }
+    },
+    "sellers": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && (root.child('superAdmins').child(auth.uid).val() === true || (auth.uid === $uid && (!newData.exists() || root.child('users').child(auth.uid).child('disabled').val() !== true)))",
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length <= 32"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "product_private": {
+      ".read": "auth != null && root.child('superAdmins').child(auth.uid).val() === true",
+      "$productId": {
+        ".read": "auth != null && (root.child('superAdmins').child(auth.uid).val() === true || root.child('products').child($productId).child('added_by').val() === auth.uid)",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('disabled').val() !== true && (root.child('superAdmins').child(auth.uid).val() === true || root.child('products').child($productId).child('added_by').val() === auth.uid)"
       }
     },
     "feedback": {

@@ -8,7 +8,9 @@ export const withOwnerIndexOnCreate = (updates, productId, ownerUid) => {
 };
 
 export const withOwnerIndexOnDelete = (updates, productId, ownerUid) => {
-  updates[`products_by_owner/${ownerUid}/${productId}`] = null;
+  // No owner means no index entry; writing "products_by_owner/undefined/…"
+  // would touch a bogus node (and is rejected for non-superAdmins).
+  if (ownerUid) updates[`products_by_owner/${ownerUid}/${productId}`] = null;
   return updates;
 };
 

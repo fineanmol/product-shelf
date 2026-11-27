@@ -101,7 +101,8 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
   const sanitize = (str) => str.replace(/[<>]/g, "");
 
   const handleNext = () => {
-    if (step === 1 && !deliveryPref) {
+    // Products saved without any delivery option can still receive interests.
+    if (step === 1 && !deliveryPref && deliveryOptions.length > 0) {
       setErrors({ delivery: "Please select a delivery method." });
       if (analytics)
         logEvent(analytics, "interest_validation_failed", {
@@ -160,6 +161,34 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
       return;
     }
     setLoading(true);
+    // Save the interest first: it is the record the seller works from. The
+    // email is only a notification, so a failed send must not lose the lead.
+    try {
+      await onSubmit({
+        ...sanitized,
+        delivery_preferences: deliveryPref ? [deliveryPref] : [],
+        productId: product.id,
+        timestamp: Date.now(),
+      });
+    } catch (e) {
+      console.error("Error saving interest:", e);
+      showToast("❌ Could not submit. Please try again.");
+      if (analytics)
+        logEvent(analytics, "interest_submit_failed", {
+          product_id: product.id,
+        });
+      setLoading(false);
+      return;
+    }
+
+    setSuccess(true);
+    setStep(3);
+    setLoading(false);
+    if (analytics)
+      logEvent(analytics, "interest_submit_success", {
+        product_id: product.id,
+      });
+
     try {
       await emailjs.send(
         "service_kff4yqy",
@@ -178,28 +207,13 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
         },
         "hjrAAqHXUVuBPn-AD"
       );
-      // Call onSubmit immediately so database write occurs without delay
-      onSubmit({
-        ...sanitized,
-        delivery_preferences: [deliveryPref],
-        productId: product.id,
-        timestamp: Date.now(),
-      });
-      setSuccess(true);
-      setStep(3);
-      if (analytics)
-        logEvent(analytics, "interest_submit_success", {
-          product_id: product.id,
-        });
-      // Admin notification stub
     } catch (e) {
-      showToast("❌ Could not submit. Please try again.");
+      // Interest is already saved; the seller still sees it in the admin.
+      console.error("Interest saved, but the notification email failed:", e);
       if (analytics)
-        logEvent(analytics, "interest_submit_failed", {
+        logEvent(analytics, "interest_email_failed", {
           product_id: product.id,
         });
-    } finally {
-      setLoading(false);
     }
   };
 

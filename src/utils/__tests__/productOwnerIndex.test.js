@@ -114,3 +114,10 @@ describe("productOwnerIndex", () => {
     });
   });
 });
+
+describe("withOwnerIndexOnDelete without an owner", () => {
+  it("adds no products_by_owner/undefined entry", async () => {
+    const { withOwnerIndexOnDelete } = await import("../productOwnerIndex");
+    expect(withOwnerIndexOnDelete({}, "p1", undefined)).toEqual({});
+  });
+});

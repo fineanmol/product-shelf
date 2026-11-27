@@ -93,6 +93,7 @@ const Home = () => {
     name,
     email,
     phone,
+    message,
     delivery_preferences,
   }) => {
     const product = showInterestForm;
@@ -111,8 +112,10 @@ const Home = () => {
         name,
         email,
         phone,
+        message: message || "",
         delivery_preferences,
         timestamp: Date.now(),
+        resolved: false,
       });
 
       try {
@@ -129,7 +132,8 @@ const Home = () => {
       showToast("✅ Thanks! Your interest was submitted.");
     } catch (err) {
       console.error("Submission failed:", err);
-      showToast("❌ Could not save your interest. Please try again.");
+      // Rethrow so the interest modal stays on the form and tells the buyer.
+      throw err;
     }
   };
 
