@@ -32,22 +32,22 @@ function AdminSidebar({ onClose, userRole }) {
   };
 
   return (
-    <div className="w-80 lg:w-64 bg-white shadow-lg flex flex-col h-full border-r border-gray-200">
+    <div className="w-80 lg:w-64 bg-white flex flex-col h-full border-r border-stone-200 text-left">
       {/* Sidebar header */}
-      <div className="bg-brand-navy p-6">
+      <div className="px-5 py-5 border-b border-stone-200">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">A</span>
+            <div className="w-9 h-9 bg-brand-mist rounded-lg flex items-center justify-center">
+              <span className="text-stone-900 font-extrabold text-sm">S</span>
             </div>
             <div>
-              <span className="font-bold text-lg text-white">Admin Panel</span>
-              <p className="text-brand-sky text-xs">Management Console</p>
+              <span className="font-extrabold text-base text-stone-900">Admin Panel</span>
+              <p className="text-stone-600 text-xs">Management Console</p>
             </div>
           </div>
           {onClose && (
             <button
-              className="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+              className="lg:hidden flex h-11 w-11 items-center justify-center rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 transition-colors"
               onClick={onClose}
               aria-label="Close sidebar"
             >
@@ -67,26 +67,26 @@ function AdminSidebar({ onClose, userRole }) {
               to={link.to}
               onClick={handleLinkClick}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center p-3 rounded-lg transition-all duration-200 ${
+              className={`flex min-h-[44px] items-center px-3 rounded-lg transition-colors ${
                 isActive
-                  ? "bg-brand-sky text-white hover:bg-brand-navy"
-                  : "text-gray-700 hover:bg-brand-sky/10 hover:text-brand-navy"
+                  ? "bg-brand-tint text-brand-sky font-bold"
+                  : "text-stone-700 font-medium hover:bg-stone-100 hover:text-stone-900"
               }`}
             >
               <span className="mr-3 text-lg">{link.icon}</span>
-              <span className="font-medium">{link.label}</span>
+              <span>{link.label}</span>
             </Link>
           );
         })}
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-gray-200 bg-gray-50">
+      <div className="p-4 border-t border-stone-200 bg-stone-50">
         <div className="text-center">
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-stone-500">
             Admin Panel {getFormattedVersion()}
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-stone-500">
             {new Date().getFullYear()} • Marketplace
           </p>
         </div>

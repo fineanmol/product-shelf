@@ -146,10 +146,10 @@ const SalesReport = () => {
     <div className="min-h-screen bg-stone-50">
       <div className="p-6 space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-soft border border-stone-200 p-6">
+        <div className="text-left">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-title-lg text-stone-900 flex items-center gap-2">
+              <h1 className="text-[28px] font-extrabold text-stone-900 flex items-center gap-2">
                 <FaReceipt className="text-brand-sky" />
                 Sales Report
               </h1>

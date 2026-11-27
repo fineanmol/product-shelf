@@ -90,7 +90,7 @@
 }
 
 .toggle-checkbox:checked + .toggle-slider {
-  background-color: #79ceb8; /* Brand mint */
+  background-color: #3f6e8c; /* Brand primary (Misty blue) */
 }
 
 .toggle-checkbox:checked + .toggle-slider::before {

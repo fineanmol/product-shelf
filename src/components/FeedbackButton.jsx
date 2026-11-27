@@ -11,7 +11,7 @@ const FeedbackButton = () => {
       <button
         onClick={() => setShowModal(true)}
         aria-label="Send feedback"
-        className="fixed bottom-6 right-6 bg-brand-sky hover:bg-brand-mint text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 z-40 group"
+        className="fixed bottom-6 right-6 bg-stone-800 hover:bg-stone-900 text-white rounded-full shadow-soft-lg transition-colors z-40"
       >
         {/* Mobile version - just icon */}
         <div className="block sm:hidden p-4">
@@ -24,8 +24,6 @@ const FeedbackButton = () => {
           <span className="font-semibold">Feedback</span>
         </div>
 
-        {/* Pulse animation */}
-        <div className="absolute inset-0 rounded-full bg-brand-mint animate-ping opacity-30"></div>
       </button>
 
       {/* Feedback Modal */}

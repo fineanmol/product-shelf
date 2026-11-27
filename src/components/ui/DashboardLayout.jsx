@@ -14,9 +14,7 @@ const DashboardLayout = ({
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
-      {/* Animated Background */}
-      <div className="fixed inset-0 animated-bg opacity-5 pointer-events-none" />
+    <div className="min-h-screen bg-stone-50 text-left">
       
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
@@ -40,8 +38,8 @@ const DashboardLayout = ({
       {/* Main Content */}
       <div className={`flex-1 ${sidebar ? 'lg:ml-64' : ''}`}>
         {/* Header */}
-        <header className="glass-card m-4 mb-0 rounded-2xl">
-          <div className="flex items-center justify-between p-6">
+        <header className="px-4 pt-6 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               {sidebar && (
                 <button
@@ -53,24 +51,18 @@ const DashboardLayout = ({
               )}
               
               <div>
-                <h1 
-                  className="text-2xl lg:text-3xl font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
+                <h1 className="text-2xl lg:text-[28px] font-extrabold text-stone-900">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p 
-                    className="text-sm lg:text-base mt-1"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
+                  <p className="text-sm mt-1 text-stone-600">
                     {subtitle}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {actions}
               {showAddButton && (
                 <AnimatedButton
@@ -87,7 +79,7 @@ const DashboardLayout = ({
         </header>
 
         {/* Content */}
-        <main className="p-4">
+        <main className="px-4 py-5 sm:px-7">
           {children}
         </main>
       </div>

@@ -29,50 +29,50 @@ export default function ValidationStep({ validationResults, customDefaults, onDe
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-bold text-brand-navy">Validate & Set Defaults</h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-stone-500 mt-1">
           Review issues found in your file and set defaults for missing fields.
         </p>
       </div>
 
       {/* Summary cards */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl bg-green-50 border border-green-100 text-center">
+        <div className="p-4 rounded-xl bg-brand-success-tint border border-brand-success-tint text-center">
           <FaCheckCircle className="text-brand-mint mx-auto mb-1 text-2xl" />
-          <p className="text-2xl font-bold text-gray-800">{valid.length}</p>
-          <p className="text-xs text-gray-500 mt-0.5">Ready to upload</p>
+          <p className="text-2xl font-bold text-stone-800">{valid.length}</p>
+          <p className="text-xs text-stone-500 mt-0.5">Ready to upload</p>
         </div>
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-100 text-center">
-          <FaExclamationTriangle className="text-amber-500 mx-auto mb-1 text-2xl" />
-          <p className="text-2xl font-bold text-gray-800">{warnings.length}</p>
-          <p className="text-xs text-gray-500 mt-0.5">Using defaults</p>
+        <div className="p-4 rounded-xl bg-brand-warn-tint border border-brand-warn-tint text-center">
+          <FaExclamationTriangle className="text-brand-warn mx-auto mb-1 text-2xl" />
+          <p className="text-2xl font-bold text-stone-800">{warnings.length}</p>
+          <p className="text-xs text-stone-500 mt-0.5">Using defaults</p>
         </div>
-        <div className="p-4 rounded-xl bg-red-50 border border-red-100 text-center">
-          <FaTimesCircle className="text-red-400 mx-auto mb-1 text-2xl" />
-          <p className="text-2xl font-bold text-gray-800">{errors.length}</p>
-          <p className="text-xs text-gray-500 mt-0.5">Need attention</p>
+        <div className="p-4 rounded-xl bg-brand-danger-tint border border-brand-danger-tint text-center">
+          <FaTimesCircle className="text-brand-danger mx-auto mb-1 text-2xl" />
+          <p className="text-2xl font-bold text-stone-800">{errors.length}</p>
+          <p className="text-xs text-stone-500 mt-0.5">Need attention</p>
         </div>
       </div>
 
       {/* Error fields — required to fix */}
       {Object.keys(errorFields).length > 0 && (
         <div className="space-y-3">
-          <h3 className="font-semibold text-gray-800 flex items-center gap-2 text-sm">
-            <FaTimesCircle className="text-red-400" /> Required fields missing
+          <h3 className="font-semibold text-stone-800 flex items-center gap-2 text-sm">
+            <FaTimesCircle className="text-brand-danger" /> Required fields missing
           </h3>
           {Object.entries(errorFields).map(([fieldKey, count]) => {
             const def = fieldDef(fieldKey);
             const hasDefault = customDefaults[fieldKey] !== undefined && customDefaults[fieldKey] !== "";
             return (
-              <div key={fieldKey} className="p-4 bg-red-50 border border-red-100 rounded-xl space-y-2">
+              <div key={fieldKey} className="p-4 bg-brand-danger-tint border border-brand-danger-tint rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-semibold text-gray-800 text-sm">
+                    <p className="font-semibold text-stone-800 text-sm">
                       {def?.label || fieldKey}
-                      <span className="ml-2 text-xs text-red-400 font-normal">
+                      <span className="ml-2 text-xs text-brand-danger font-normal">
                         Missing in {count} row{count !== 1 ? "s" : ""}
                       </span>
                     </p>
-                    <p className="text-xs text-gray-500">{def?.description}</p>
+                    <p className="text-xs text-stone-500">{def?.description}</p>
                   </div>
                 </div>
 
@@ -82,7 +82,7 @@ export default function ValidationStep({ validationResults, customDefaults, onDe
                       value={customDefaults[fieldKey] || ""}
                       onChange={(e) => onDefaultChange(fieldKey, e.target.value)}
                       aria-label={`Default value for ${def?.label || fieldKey}`}
-                      className="flex-1 text-sm border border-red-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                      className="flex-1 text-sm border border-brand-danger-tint rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
                     >
                       <option value="">— Set a default value —</option>
                       {def.options.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -94,20 +94,20 @@ export default function ValidationStep({ validationResults, customDefaults, onDe
                       value={customDefaults[fieldKey] || ""}
                       onChange={(e) => onDefaultChange(fieldKey, e.target.value)}
                       aria-label={`Default value for ${def?.label || fieldKey}`}
-                      className="flex-1 text-sm border border-red-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                      className="flex-1 text-sm border border-brand-danger-tint rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
                     />
                   )}
                   <button
                     onClick={() => onSkipField(fieldKey)}
                     aria-label={`Skip the ${count} row${count !== 1 ? "s" : ""} missing ${def?.label || fieldKey}`}
-                    className="text-xs text-gray-500 hover:text-red-600 whitespace-nowrap px-3 py-2 border border-gray-200 rounded-lg hover:border-red-200 transition-colors"
+                    className="text-xs text-stone-500 hover:text-brand-danger whitespace-nowrap px-3 py-2 border border-stone-200 rounded-lg hover:border-brand-danger-tint transition-colors"
                   >
                     Skip these {count} rows
                   </button>
                 </div>
 
                 {hasDefault && (
-                  <p className="text-xs text-green-600 flex items-center gap-1">
+                  <p className="text-xs text-brand-mint flex items-center gap-1">
                     <FaCheckCircle /> Default set — affected rows will use "{customDefaults[fieldKey]}"
                   </p>
                 )}
@@ -120,17 +120,17 @@ export default function ValidationStep({ validationResults, customDefaults, onDe
       {/* Warning fields — optional, using defaults */}
       {Object.keys(warningFields).length > 0 && (
         <div className="space-y-3">
-          <h3 className="font-semibold text-gray-800 flex items-center gap-2 text-sm">
-            <FaExclamationTriangle className="text-amber-500" /> Optional fields — using defaults
+          <h3 className="font-semibold text-stone-800 flex items-center gap-2 text-sm">
+            <FaExclamationTriangle className="text-brand-warn" /> Optional fields — using defaults
           </h3>
           {Object.entries(warningFields).map(([fieldKey, count]) => {
             const def = fieldDef(fieldKey);
             const defaultVal = customDefaults[fieldKey] ?? DEFAULT_VALUES[fieldKey];
             return (
-              <div key={fieldKey} className="p-4 bg-amber-50 border border-amber-100 rounded-xl space-y-2">
-                <p className="font-semibold text-gray-800 text-sm">
+              <div key={fieldKey} className="p-4 bg-brand-warn-tint border border-brand-warn-tint rounded-xl space-y-2">
+                <p className="font-semibold text-stone-800 text-sm">
                   {def?.label || fieldKey}
-                  <span className="ml-2 text-xs text-amber-600 font-normal">
+                  <span className="ml-2 text-xs text-brand-warn font-normal">
                     Not set in {count} row{count !== 1 ? "s" : ""}
                   </span>
                 </p>
@@ -140,7 +140,7 @@ export default function ValidationStep({ validationResults, customDefaults, onDe
                       value={customDefaults[fieldKey] || defaultVal || ""}
                       onChange={(e) => onDefaultChange(fieldKey, e.target.value)}
                       aria-label={`Default value for ${def?.label || fieldKey}`}
-                      className="flex-1 text-sm border border-amber-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                      className="flex-1 text-sm border border-brand-sunshine rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
                     >
                       {def.options.map((o) => <option key={o} value={o}>{o}</option>)}
                     </select>
@@ -151,7 +151,7 @@ export default function ValidationStep({ validationResults, customDefaults, onDe
                       value={customDefaults[fieldKey] ?? defaultVal ?? ""}
                       onChange={(e) => onDefaultChange(fieldKey, e.target.value)}
                       aria-label={`Default value for ${def?.label || fieldKey}`}
-                      className="flex-1 text-sm border border-amber-200 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                      className="flex-1 text-sm border border-brand-sunshine rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-brand-sky"
                     />
                   )}
                 </div>
@@ -162,11 +162,11 @@ export default function ValidationStep({ validationResults, customDefaults, onDe
       )}
 
       {errors.length === 0 && (
-        <div className="flex items-center gap-3 p-4 bg-green-50 border border-green-100 rounded-xl">
+        <div className="flex items-center gap-3 p-4 bg-brand-success-tint border border-brand-success-tint rounded-xl">
           <FaCheckCircle className="text-brand-mint text-xl" />
           <div>
-            <p className="font-semibold text-gray-800 text-sm">All rows are valid!</p>
-            <p className="text-xs text-gray-500">Click Next to review the preview table before uploading.</p>
+            <p className="font-semibold text-stone-800 text-sm">All rows are valid!</p>
+            <p className="text-xs text-stone-500">Click Next to review the preview table before uploading.</p>
           </div>
         </div>
       )}

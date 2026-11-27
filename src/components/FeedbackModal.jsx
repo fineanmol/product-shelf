@@ -153,7 +153,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl"
+          className="absolute top-4 right-4 text-stone-400 hover:text-stone-600 text-xl"
           aria-label="Close"
         >
           <FaTimes />
@@ -163,19 +163,19 @@ const FeedbackModal = ({ isOpen, onClose }) => {
           <>
             {/* Header */}
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Share Your Feedback</h2>
-              <p className="text-gray-600">Help us improve by sharing your ideas or reporting issues</p>
+              <h2 className="text-2xl font-bold text-stone-900 mb-2">Share Your Feedback</h2>
+              <p className="text-stone-600">Help us improve by sharing your ideas or reporting issues</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Feedback Type */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">Feedback Type</label>
+                <label className="block text-sm font-medium text-stone-700 mb-3">Feedback Type</label>
                 <div className="grid grid-cols-2 gap-3">
                   <label className={`border rounded-lg p-4 cursor-pointer transition-colors ${
                     formData.type === 'feature' 
-                      ? 'border-blue-500 bg-blue-50' 
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-brand-sky bg-brand-tint' 
+                      : 'border-stone-200 hover:border-stone-300'
                   }`}>
                     <input
                       type="radio"
@@ -186,18 +186,18 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                       className="sr-only"
                     />
                     <div className="flex items-center gap-3">
-                      <FaLightbulb className="text-yellow-500 text-xl" />
+                      <FaLightbulb className="text-brand-warn text-xl" />
                       <div>
                         <div className="font-semibold">Feature Request</div>
-                        <div className="text-sm text-gray-600">Suggest new features or improvements</div>
+                        <div className="text-sm text-stone-600">Suggest new features or improvements</div>
                       </div>
                     </div>
                   </label>
                   
                   <label className={`border rounded-lg p-4 cursor-pointer transition-colors ${
                     formData.type === 'bug' 
-                      ? 'border-red-500 bg-red-50' 
-                      : 'border-gray-200 hover:border-gray-300'
+                      ? 'border-brand-danger bg-brand-danger-tint' 
+                      : 'border-stone-200 hover:border-stone-300'
                   }`}>
                     <input
                       type="radio"
@@ -208,10 +208,10 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                       className="sr-only"
                     />
                     <div className="flex items-center gap-3">
-                      <FaBug className="text-red-500 text-xl" />
+                      <FaBug className="text-brand-danger text-xl" />
                       <div>
                         <div className="font-semibold">Bug Report</div>
-                        <div className="text-sm text-gray-600">Report issues or problems</div>
+                        <div className="text-sm text-stone-600">Report issues or problems</div>
                       </div>
                     </div>
                   </label>
@@ -220,8 +220,8 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 
               {/* Title */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Title <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium text-stone-700 mb-1">
+                  Title <span className="text-brand-danger">*</span>
                 </label>
                 <input
                   ref={titleRef}
@@ -229,14 +229,14 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                   value={formData.title}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-sky"
                   placeholder={formData.type === 'feature' ? 'Brief feature description...' : 'Brief issue description...'}
                   aria-invalid={!!errors.title}
                   aria-describedby={errors.title ? "title-error" : undefined}
                 />
                 <div style={{ minHeight: 20 }}>
                   {touched.title && errors.title && (
-                    <p id="title-error" className="text-red-500 text-sm mt-1" aria-live="polite">
+                    <p id="title-error" className="text-brand-danger text-sm mt-1" aria-live="polite">
                       {errors.title}
                     </p>
                   )}
@@ -245,8 +245,8 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Description <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium text-stone-700 mb-1">
+                  Description <span className="text-brand-danger">*</span>
                 </label>
                 <textarea
                   name="description"
@@ -254,7 +254,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                   onChange={handleChange}
                   onBlur={handleBlur}
                   rows={4}
-                  className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-sky"
                   placeholder={
                     formData.type === 'feature' 
                       ? 'Describe the feature you\'d like to see, how it would work, and why it would be useful...'
@@ -265,7 +265,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                 />
                 <div style={{ minHeight: 20 }}>
                   {touched.description && errors.description && (
-                    <p id="description-error" className="text-red-500 text-sm mt-1" aria-live="polite">
+                    <p id="description-error" className="text-brand-danger text-sm mt-1" aria-live="polite">
                       {errors.description}
                     </p>
                   )}
@@ -275,12 +275,12 @@ const FeedbackModal = ({ isOpen, onClose }) => {
               {/* Priority and Category */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">Priority</label>
                   <select
                     name="priority"
                     value={formData.priority}
                     onChange={handleChange}
-                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-sky"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -290,12 +290,12 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">Category</label>
                   <select
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
-                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-sky"
                   >
                     <option value="general">General</option>
                     <option value="ui-ux">UI/UX</option>
@@ -310,7 +310,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 
               {/* Email (optional) */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-stone-700 mb-1">
                   Email (optional)
                 </label>
                 <input
@@ -319,14 +319,14 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                   value={formData.email}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-sky"
                   placeholder="your@email.com (for updates on your feedback)"
                   aria-invalid={!!errors.email}
                   aria-describedby={errors.email ? "email-error" : undefined}
                 />
                 <div style={{ minHeight: 20 }}>
                   {touched.email && errors.email && (
-                    <p id="email-error" className="text-red-500 text-sm mt-1" aria-live="polite">
+                    <p id="email-error" className="text-brand-danger text-sm mt-1" aria-live="polite">
                       {errors.email}
                     </p>
                   )}
@@ -339,7 +339,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                 disabled={loading || Object.keys(errors).length > 0}
                 className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors ${
                   loading || Object.keys(errors).length > 0
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    ? 'bg-stone-300 text-stone-500 cursor-not-allowed'
                     : 'bg-brand-sky text-white hover:bg-brand-navy'
                 }`}
               >
@@ -360,13 +360,13 @@ const FeedbackModal = ({ isOpen, onClose }) => {
         ) : (
           /* Success Message */
           <div className="text-center py-8">
-            <FaCheckCircle className="text-green-500 text-5xl mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-green-600 mb-3">Thank You!</h2>
-            <p className="text-gray-700 mb-2">Your feedback has been submitted successfully.</p>
-            <p className="text-sm text-gray-500 mb-6">We appreciate you taking the time to help us improve!</p>
+            <FaCheckCircle className="text-brand-mint text-5xl mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-brand-mint mb-3">Thank You!</h2>
+            <p className="text-stone-700 mb-2">Your feedback has been submitted successfully.</p>
+            <p className="text-sm text-stone-500 mb-6">We appreciate you taking the time to help us improve!</p>
             
             {/* Progress bar */}
-            <div className="w-full h-2 bg-gray-200 rounded mb-4">
+            <div className="w-full h-2 bg-stone-200 rounded mb-4">
               <div
                 className="h-2 bg-brand-sky rounded transition-all duration-100"
                 style={{ width: `${progress}%` }}
@@ -375,7 +375,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
             
             <button
               onClick={onClose}
-              className="bg-gray-100 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+              className="bg-stone-100 text-stone-700 px-6 py-2 rounded-lg hover:bg-stone-200 transition-colors"
             >
               Close
             </button>

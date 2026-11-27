@@ -51,7 +51,7 @@ const ProductFormFields = ({
 
   // Helper to disable fields
   const disabledClass = !canEdit
-    ? "bg-gray-100 cursor-not-allowed opacity-70"
+    ? "bg-stone-100 cursor-not-allowed opacity-70"
     : "";
 
   // For safer reading of any formData field
@@ -164,7 +164,7 @@ const ProductFormFields = ({
     <div className="space-y-8">
       {/* If read-only, show a small banner */}
       {!canEdit && (
-        <div className="bg-yellow-100 text-yellow-700 p-3 rounded-lg border border-yellow-200">
+        <div className="bg-brand-warn-tint text-brand-warn p-3 rounded-lg border border-brand-sunshine">
           <span className="text-sm font-medium">⚠️ Read-only mode</span>
           <p className="text-xs mt-1">
             You do not have permission to edit this product
@@ -178,13 +178,13 @@ const ProductFormFields = ({
         <div className="space-y-6">
           {/* Basic Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">
+            <h3 className="text-lg font-medium text-stone-900 border-b border-stone-200 pb-2">
               Basic Information
             </h3>
 
             {/* Title */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-stone-700 mb-2">
                 Product Title *
               </label>
               <input
@@ -192,18 +192,18 @@ const ProductFormFields = ({
                 value={safeValue(formData.title)}
                 onChange={handleChange}
                 disabled={!canEdit}
-                className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                className={`w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                 placeholder="Enter product title..."
                 maxLength="100"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-stone-500 mt-1">
                 {100 - countWords(formData.title || "")} characters remaining
               </p>
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-stone-700 mb-2">
                 Description
               </label>
               <textarea
@@ -212,17 +212,17 @@ const ProductFormFields = ({
                 onChange={handleChange}
                 disabled={!canEdit}
                 rows={4}
-                className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                className={`w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                 placeholder="Describe your product in detail..."
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-stone-500 mt-1">
                 {100 - countWords(formData.description || "")} words remaining
               </p>
             </div>
 
             {/* Image URL */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-stone-700 mb-2">
                 Image URL
               </label>
               <input
@@ -230,7 +230,7 @@ const ProductFormFields = ({
                 value={safeValue(formData.image)}
                 onChange={handleChange}
                 disabled={!canEdit}
-                className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                className={`w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                 placeholder="https://example.com/image.jpg"
               />
               {formData.image && (
@@ -238,7 +238,7 @@ const ProductFormFields = ({
                   <img
                     src={formData.image}
                     alt="Product preview"
-                    className="w-24 h-24 object-cover rounded-lg border border-gray-200"
+                    className="w-24 h-24 object-cover rounded-lg border border-stone-200"
                     onError={(e) => {
                       e.target.style.display = "none";
                     }}
@@ -250,7 +250,7 @@ const ProductFormFields = ({
 
           {/* Delivery Options */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">
+            <h3 className="text-lg font-medium text-stone-900 border-b border-stone-200 pb-2">
               Delivery Options
             </h3>
 
@@ -261,8 +261,8 @@ const ProductFormFields = ({
                   flex items-center gap-3 p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer
                   ${
                     formData.delivery_options?.includes("Shipping")
-                      ? "border-blue-500 bg-blue-50 text-blue-900"
-                      : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                      ? "border-brand-sky bg-brand-tint text-brand-sky"
+                      : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
                   }
                   ${!canEdit ? "opacity-60 cursor-not-allowed" : ""}
                 `}
@@ -281,13 +281,13 @@ const ProductFormFields = ({
                 <FaTruck
                   className={`text-xl ${
                     formData.delivery_options?.includes("Shipping")
-                      ? "text-blue-600"
-                      : "text-gray-400"
+                      ? "text-brand-sky"
+                      : "text-stone-400"
                   }`}
                 />
                 <div>
                   <div className="font-medium">Shipping</div>
-                  <div className="text-xs text-gray-500">Ship to customer</div>
+                  <div className="text-xs text-stone-500">Ship to customer</div>
                 </div>
               </label>
 
@@ -297,8 +297,8 @@ const ProductFormFields = ({
                   flex items-center gap-3 p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer
                   ${
                     formData.delivery_options?.includes("Pick Up")
-                      ? "border-green-500 bg-green-50 text-green-900"
-                      : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                      ? "border-brand-mint bg-brand-success-tint text-brand-mint-text"
+                      : "border-stone-200 bg-white text-stone-700 hover:border-stone-300"
                   }
                   ${!canEdit ? "opacity-60 cursor-not-allowed" : ""}
                 `}
@@ -317,13 +317,13 @@ const ProductFormFields = ({
                 <FaMapMarkerAlt
                   className={`text-xl ${
                     formData.delivery_options?.includes("Pick Up")
-                      ? "text-green-600"
-                      : "text-gray-400"
+                      ? "text-brand-mint"
+                      : "text-stone-400"
                   }`}
                 />
                 <div>
                   <div className="font-medium">Pickup</div>
-                  <div className="text-xs text-gray-500">Customer pickup</div>
+                  <div className="text-xs text-stone-500">Customer pickup</div>
                 </div>
               </label>
             </div>
@@ -334,7 +334,7 @@ const ProductFormFields = ({
         <div className="space-y-6">
           {/* Pricing Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">
+            <h3 className="text-lg font-medium text-stone-900 border-b border-stone-200 pb-2">
               Pricing & Details
             </h3>
 
@@ -342,7 +342,7 @@ const ProductFormFields = ({
             <div className="grid grid-cols-2 gap-4">
               {/* Current Price */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Current Price *
                 </label>
                 <div className="relative">
@@ -354,10 +354,10 @@ const ProductFormFields = ({
                     disabled={!canEdit}
                     step="0.01"
                     min="0"
-                    className={`w-full pl-4 pr-12 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                    className={`w-full pl-4 pr-12 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                     placeholder="0.00"
                   />
-                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
+                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-stone-500 text-sm">
                     {currencySymbols[formData.currency] || formData.currency}
                   </span>
                 </div>
@@ -365,7 +365,7 @@ const ProductFormFields = ({
 
               {/* Original Price */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Original Price
                 </label>
                 <div className="relative">
@@ -377,10 +377,10 @@ const ProductFormFields = ({
                     disabled={!canEdit}
                     step="0.01"
                     min="0"
-                    className={`w-full pl-4 pr-12 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                    className={`w-full pl-4 pr-12 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                     placeholder="Optional"
                   />
-                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
+                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-stone-500 text-sm">
                     {currencySymbols[formData.currency] || formData.currency}
                   </span>
                 </div>
@@ -388,7 +388,7 @@ const ProductFormFields = ({
 
               {/* Discount */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Discount %
                 </label>
                 <div className="relative">
@@ -400,10 +400,10 @@ const ProductFormFields = ({
                     disabled={!canEdit}
                     min="0"
                     max="100"
-                    className={`w-full pl-4 pr-8 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                    className={`w-full pl-4 pr-8 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                     placeholder="0"
                   />
-                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
+                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-stone-500 text-sm">
                     %
                   </span>
                 </div>
@@ -411,7 +411,7 @@ const ProductFormFields = ({
 
               {/* Currency */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Currency
                 </label>
                 <select
@@ -419,7 +419,7 @@ const ProductFormFields = ({
                   value={safeValue(formData.currency) || "EUR"}
                   onChange={handleChange}
                   disabled={!canEdit}
-                  className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                  className={`w-full bg-white px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                 >
                   <option value="EUR">Euro (€)</option>
                   <option value="USD">USD ($)</option>
@@ -433,7 +433,7 @@ const ProductFormFields = ({
             <div className="grid grid-cols-2 gap-4 mt-6">
               {/* Condition */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Condition
                 </label>
                 <select
@@ -441,7 +441,7 @@ const ProductFormFields = ({
                   value={safeValue(formData.age) || "New"}
                   onChange={handleChange}
                   disabled={!canEdit}
-                  className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                  className={`w-full bg-white px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                 >
                   {CONDITION_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -470,9 +470,9 @@ const ProductFormFields = ({
                           : { ...prev, ...clearSoldFields() }
                       )
                     }
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                    className="w-4 h-4 text-brand-sky bg-stone-100 border-stone-300 rounded focus:ring-brand-sky focus:ring-2"
                   />
-                  <span className="text-sm font-medium text-gray-700">
+                  <span className="text-sm font-medium text-stone-700">
                     Mark as Sold Out
                   </span>
                 </label>
@@ -481,9 +481,9 @@ const ProductFormFields = ({
 
             {/* Sale details — only for sold products */}
             {isSold && (
-              <div className="grid grid-cols-2 gap-4 mt-4 p-4 rounded-lg bg-red-50/60 border border-red-100">
+              <div className="grid grid-cols-2 gap-4 mt-4 p-4 rounded-lg bg-brand-warn-tint border border-brand-sunshine">
                 <div>
-                  <label htmlFor="sold_at" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="sold_at" className="block text-sm font-medium text-stone-700 mb-2">
                     Sold Date
                   </label>
                   <input
@@ -496,15 +496,15 @@ const ProductFormFields = ({
                       setFormData((prev) => ({ ...prev, sold_at: ts ?? prev.sold_at }));
                     }}
                     disabled={!canEdit}
-                    className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                    className={`w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="sold_price" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="sold_price" className="block text-sm font-medium text-stone-700 mb-2">
                     Sold Price
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 text-sm">
                       {currencySymbols[formData.currency] || "€"}
                     </span>
                     <input
@@ -516,11 +516,11 @@ const ProductFormFields = ({
                       value={safeValue(formData.sold_price)}
                       onChange={handleChange}
                       disabled={!canEdit}
-                      className={`w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                      className={`w-full pl-8 pr-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                       placeholder={safeValue(formData.price)}
                     />
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">Leave empty to use the listing price.</p>
+                  <p className="text-xs text-stone-500 mt-1">Leave empty to use the listing price.</p>
                 </div>
               </div>
             )}
@@ -528,14 +528,14 @@ const ProductFormFields = ({
 
           {/* Additional Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">
+            <h3 className="text-lg font-medium text-stone-900 border-b border-stone-200 pb-2">
               Additional Information
             </h3>
 
             <div className="grid grid-cols-1 gap-4">
               {/* Source */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Source
                 </label>
                 <input
@@ -543,14 +543,14 @@ const ProductFormFields = ({
                   value={safeValue(formData.source)}
                   onChange={handleChange}
                   disabled={!canEdit}
-                  className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                  className={`w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                   placeholder="Amazon, eBay, etc."
                 />
               </div>
 
               {/* Available From */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Available From
                 </label>
                 <input
@@ -558,14 +558,14 @@ const ProductFormFields = ({
                   value={safeValue(formData.available_from)}
                   onChange={handleChange}
                   disabled={!canEdit}
-                  className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                  className={`w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                   placeholder="Now, 2024-01-01, etc."
                 />
               </div>
 
               {/* Product URL */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-stone-700 mb-2">
                   Product URL
                 </label>
                 <input
@@ -574,7 +574,7 @@ const ProductFormFields = ({
                   value={safeValue(formData.url)}
                   onChange={handleChange}
                   disabled={!canEdit}
-                  className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${disabledClass}`}
+                  className={`w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
                   placeholder="https://example.com/product"
                 />
               </div>
@@ -586,11 +586,11 @@ const ProductFormFields = ({
       {/* Admin Notes - Full Width Section */}
       {isSuperAdmin && (
         <div className="space-y-4">
-          <h3 className="text-lg font-medium text-gray-900 border-b border-gray-200 pb-2">
+          <h3 className="text-lg font-medium text-stone-900 border-b border-stone-200 pb-2">
             Admin Notes
           </h3>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-stone-700 mb-2">
               Internal Notes
             </label>
             <textarea
@@ -598,7 +598,7 @@ const ProductFormFields = ({
               value={safeValue(formData.admin_note)}
               onChange={handleChange}
               rows={3}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent"
               placeholder="Internal notes for administrators..."
             />
           </div>

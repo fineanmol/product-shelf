@@ -1,335 +1,130 @@
 import React, { useState } from "react";
-import {
-  FaHeart,
-  FaEye,
-  FaShare,
-  FaTruck,
-  FaStore,
-  FaExternalLinkAlt,
-} from "react-icons/fa";
-import { currencySymbols, getConditionLabel } from "../../utils/utils";
-import { shareProduct } from "../../utils/shareUtils";
-import AnimatedButton from "../ui/AnimatedButton";
+import { FaShareAlt } from "react-icons/fa";
+import { currencySymbols } from "../../utils/utils";
+import { shareProductWithFeedback } from "../../utils/shareUtils";
+import { isProductSold } from "../../utils/soldState";
 
-const ProductCard = ({
-  product,
-  isInterested,
-  pulse,
-  onHeartClick,
-  onShowInterest,
-  interestCount,
-  onImageClick,
-  onTitleClick,
-}) => {
-  const [isHovered, setIsHovered] = useState(false);
+// "very good" -> "Very Good" (plain text; the emoji labels read as clutter).
+const conditionText = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+const statusPill = (product) => {
+  if (isProductSold(product)) return { label: "Sold Out", className: "bg-brand-navy text-white" };
+  if (product.status === "reserved") return { label: "Reserved", className: "bg-brand-sunshine text-stone-900" };
+  return { label: "Available", className: "bg-brand-success-tint text-brand-mint-text" };
+};
+
+const ProductCard = ({ product, onShowInterest, interestCount, onImageClick, onTitleClick }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const isSoldOut = isProductSold(product);
+  const pill = statusPill(product);
+  const symbol = currencySymbols[product.currency] || "€";
+  const hasDiscount = product.original_price && product.price && product.original_price > product.price;
+  const discount = hasDiscount
+    ? Math.round(((product.original_price - product.price) / product.original_price) * 100)
+    : 0;
 
-  const isSoldOut = product.sold_out === true;
-
-  const getStatusConfig = () => {
-    if (isSoldOut) {
-      return {
-        label: "SOLD OUT",
-        className: "bg-red-600 text-white",
-      };
-    }
-
-    if (product.status === "available") {
-      return {
-        label: "Available",
-        className: "bg-green-500 text-white",
-      };
-    } else if (product.status === "reserved") {
-      return {
-        label: "Reserved",
-        className: "bg-orange-500 text-white",
-      };
-    }
-
-    return {
-      label: "Available",
-      className: "bg-green-500 text-white",
-    };
-  };
-
-  const statusConfig = getStatusConfig();
-
-  const formatPrice = () => {
-    if (product.price === 0) {
-      return <span className="text-2xl font-bold text-green-600">Free</span>;
-    }
-    return (
-      <div className="flex items-baseline gap-2">
-        <span
-          className="text-2xl font-bold"
-          style={{ color: "var(--accent-primary)" }}
-        >
-          {currencySymbols[product.currency] || "€"}
-          {product.price}
-        </span>
-        {product.original_price && product.original_price > product.price && (
-          <span
-            className="text-sm line-through"
-            style={{ color: "var(--text-muted)" }}
-          >
-            {currencySymbols[product.currency] || "€"}
-            {product.original_price}
-          </span>
-        )}
-      </div>
-    );
-  };
-
-  const calculateDiscount = () => {
-    if (
-      product.original_price &&
-      product.price &&
-      product.original_price > product.price
-    ) {
-      return Math.round(
-        ((product.original_price - product.price) / product.original_price) *
-          100
-      );
-    }
-    return 0;
-  };
-
-  const hasRealVisitors =
-    typeof product.visitors === "number" && product.visitors > 0;
+  const meta = [
+    product.age || product.condition ? conditionText(product.age || product.condition) : null,
+    product.delivery_options?.includes("Shipping") ? "Shipping" : null,
+    product.delivery_options?.includes("Pick Up") ? "Pickup" : null,
+    interestCount > 0 ? `${interestCount} interested` : null,
+  ].filter(Boolean);
 
   return (
-    <div
-      className={`glass-card p-0 overflow-hidden cursor-pointer group shadow-sm border border-gray-200 ${
-        isSoldOut ? "opacity-75" : ""
-      }`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      style={{ borderRadius: "var(--border-radius-lg)" }}
-    >
-      {/* Image Container */}
-      <div
-        className="relative overflow-hidden"
-        style={{
-          borderRadius: "var(--border-radius) var(--border-radius) 0 0",
-        }}
-      >
-        <div className="aspect-square bg-gray-100 relative">
-          {/* Loading skeleton */}
-          {!imageLoaded && <div className="absolute inset-0 skeleton" />}
-
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white text-left transition-shadow hover:shadow-soft-md">
+      {/* Image */}
+      <div className="relative overflow-hidden bg-stone-100">
+        <button
+          type="button"
+          onClick={onImageClick}
+          aria-label={`View ${product.title}`}
+          className="block aspect-[4/5] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-sky"
+        >
+          {!imageLoaded && <span className="absolute inset-0 skeleton" />}
           <img
-            src={product.image || '/placeholder.png'}
-            alt={product.title}
+            src={product.image || "/placeholder.png"}
+            alt=""
             loading="lazy"
-            className={`w-full h-full object-cover ${
-              imageLoaded ? "opacity-100" : "opacity-0"
-            } ${isHovered ? "scale-110" : "scale-100"}`}
-            style={{
-              transition:
-                "transform 800ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms ease-in-out",
-            }}
+            className={`h-full w-full object-cover transition-[transform,opacity] duration-500 group-hover:scale-[1.03] ${
+              imageLoaded ? (isSoldOut ? "opacity-60 grayscale-[40%]" : "opacity-100") : "opacity-0"
+            }`}
             onLoad={() => setImageLoaded(true)}
-            onClick={onImageClick}
             onError={(e) => {
-              e.target.src = '/placeholder.png';
+              e.target.src = "/placeholder.png";
               setImageLoaded(true);
             }}
           />
-
-          {/* Overlay with gradient */}
-          <div
-            className={`absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent transition-opacity duration-300 ${
-              isHovered ? "opacity-100" : "opacity-0"
-            }`}
-          />
-
-          {/* Status Badge */}
-          <div className="absolute top-3 left-3">
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-bold shadow-lg ${statusConfig.className}`}
-            >
-              {statusConfig.label}
-            </span>
-          </div>
-
-          {/* Discount Badge */}
-          {calculateDiscount() > 0 && (
-            <div className="absolute top-3 right-3">
-              <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold shadow-lg">
-                -{calculateDiscount()}% OFF
-              </span>
-            </div>
-          )}
-
-          {/* Heart Button */}
-          <div
-            className="absolute top-3 right-3"
-            style={{ marginTop: calculateDiscount() > 0 ? "32px" : "0" }}
+        </button>
+        {pill && (
+          <span
+            className={`pointer-events-none absolute left-2.5 top-2.5 rounded px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider ${pill.className}`}
           >
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onHeartClick();
-              }}
-              aria-label={isInterested ? `Remove ${product.title} from interested items` : `Mark ${product.title} as interested`}
-              aria-pressed={isInterested}
-              className={`w-10 h-10 rounded-full backdrop-blur-md transition-all duration-200 flex items-center justify-center ${
-                isInterested
-                  ? "bg-red-500 text-white"
-                  : "bg-white/20 text-white hover:bg-white/40"
-              } ${pulse ? "animate-pulse" : ""}`}
-              disabled={isSoldOut}
-            >
-              <FaHeart className="transition-all duration-200" />
-            </button>
-          </div>
-
-          {/* Quick Actions (visible on hover) */}
-          <div
-            className={`absolute bottom-3 left-3 right-3 flex gap-2 transition-all duration-300 ${
-              isHovered
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-4"
-            }`}
-          >
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                shareProduct(product);
-              }}
-              className="flex-1 bg-white/20 backdrop-blur-md text-white py-2 px-3 rounded-lg hover:bg-white/40 transition-colors text-sm font-medium flex items-center justify-center gap-1"
-            >
-              <FaShare className="text-xs" />
-              Share
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onImageClick();
-              }}
-              className="flex-1 bg-white/20 backdrop-blur-md text-white py-2 px-3 rounded-lg hover:bg-white/30 transition-all text-sm font-medium flex items-center justify-center gap-1"
-            >
-              <FaEye className="text-xs" />
-              View
-            </button>
-          </div>
-        </div>
+            {pill.label}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => shareProductWithFeedback(product)}
+          aria-label={`Share ${product.title}`}
+          className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-stone-800 shadow-soft transition-colors hover:bg-white"
+        >
+          <FaShareAlt className="text-sm" aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Content */}
-      <div className="p-5 space-y-4">
-        {/* Title and Rating */}
-        <div>
-          <h3
-            className="font-semibold text-lg leading-tight line-clamp-2 mb-2 cursor-pointer hover:text-blue-600 transition-colors"
-            style={{ color: "var(--text-primary)" }}
+      {/* Details */}
+      <div className="flex flex-1 flex-col gap-1 px-3 pt-3">
+        <h3 className="text-sm font-medium leading-snug text-stone-800">
+          <button
+            type="button"
             onClick={onTitleClick}
+            className="line-clamp-2 text-left hover:text-brand-sky"
             title={product.title}
           >
             {product.title}
-          </h3>
+          </button>
+        </h3>
 
-          <p
-            className="text-sm line-clamp-2 leading-relaxed"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            {product.description ||
-              "High-quality product with excellent features and great value for money."}
-          </p>
-        </div>
-
-        {/* Price */}
-        <div className="space-y-2">
-          {formatPrice()}
-          {calculateDiscount() > 0 && (
-            <div className="text-sm font-medium text-green-600">
-              Save {currencySymbols[product.currency] || "€"}
-              {(product.original_price - product.price).toFixed(2)}
-            </div>
-          )}
-        </div>
-
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2">
-          {(product.age || product.condition) && (
-            <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
-              {getConditionLabel(product.age || product.condition)}
+        <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+          {product.price === 0 ? (
+            <span className="text-base font-extrabold text-brand-mint-text">Free</span>
+          ) : (
+            <span className="text-base font-extrabold text-stone-900">
+              {symbol}
+              {product.price}
             </span>
           )}
-
-          {product.delivery_options?.includes("Shipping") && (
-            <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 border border-green-200 flex items-center gap-1">
-              <FaTruck className="text-xs" />
-              Shipping
-            </span>
-          )}
-
-          {product.delivery_options?.includes("Pick Up") && (
-            <span className="px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-700 border border-orange-200 flex items-center gap-1">
-              <FaStore className="text-xs" />
-              Pickup
-            </span>
-          )}
-        </div>
-
-        {/* Stats */}
-        <div
-          className="flex items-center justify-between text-xs"
-          style={{ color: "var(--text-muted)" }}
-        >
-          <div className="flex items-center gap-3">
-            {hasRealVisitors && (
-              <span className="flex items-center gap-1">
-                <FaEye />
-                {product.visitors.toLocaleString()}
+          {hasDiscount && (
+            <>
+              <span className="text-[13px] text-stone-500 line-through">
+                {symbol}
+                {product.original_price}
               </span>
-            )}
-            {interestCount > 0 && (
-              <span className="flex items-center gap-1 text-red-500">
-                <FaHeart />
-                {interestCount}
-              </span>
-            )}
-          </div>
-
-          {product.url && /^https?:\/\//i.test(product.url) && (
-            <a
-              href={product.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-brand-sky text-white hover:bg-brand-mint transition-colors text-sm font-medium shadow-sm"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <FaExternalLinkAlt className="text-xs" />
-              {product.source ? `View on ${product.source}` : 'Visit Website'}
-            </a>
+              <span className="text-[13px] font-bold text-brand-coral">{discount}% OFF</span>
+            </>
           )}
-        </div>
+        </p>
 
-        {/* Action Button */}
-        <AnimatedButton
-          variant={isSoldOut ? "secondary" : "primary"}
-          size="md"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (!isSoldOut) {
-              onShowInterest();
-            }
-          }}
-          disabled={isSoldOut}
-          className="w-full"
-        >
-          {isSoldOut ? "Sold Out" : "I'm Interested"}
-        </AnimatedButton>
-
-        {/* Additional Info */}
-        <div className="text-center">
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            No payment required • Contact seller directly
-          </p>
-        </div>
+        {meta.length > 0 && <p className="m-0 text-xs text-stone-600">{meta.join(" · ")}</p>}
       </div>
-    </div>
+
+      {/* Action */}
+      <button
+        type="button"
+        onClick={() => !isSoldOut && onShowInterest()}
+        disabled={isSoldOut}
+        className={`mx-3 mb-3 mt-3 h-10 rounded-lg text-sm font-bold transition-colors ${
+          isSoldOut
+            ? "cursor-not-allowed bg-stone-100 text-stone-500"
+            : "bg-brand-sky text-white hover:bg-brand-navy"
+        }`}
+      >
+        {isSoldOut ? "Sold Out" : "I'm Interested"}
+      </button>
+    </article>
   );
 };
 

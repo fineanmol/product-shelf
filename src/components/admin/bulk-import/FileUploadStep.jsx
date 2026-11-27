@@ -45,7 +45,7 @@ export default function FileUploadStep({ onParsed }) {
       {/* Header */}
       <div>
         <h2 className="text-xl font-bold text-brand-navy">Upload Your File</h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-stone-500 mt-1">
           Upload an Excel (.xlsx, .xls) or CSV file. Up to 200 products per import.
         </p>
       </div>
@@ -57,7 +57,7 @@ export default function FileUploadStep({ onParsed }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-brand-navy text-sm">Use our official template</p>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-stone-500 mt-0.5">
             Pre-formatted with all columns + a Field Guide sheet. Upload it back and columns auto-map — no manual matching needed.
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function FileUploadStep({ onParsed }) {
           className={`border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all ${
             dragging
               ? "border-brand-sky bg-brand-sky/5 scale-[1.01]"
-              : "border-gray-200 hover:border-brand-sky hover:bg-gray-50"
+              : "border-stone-200 hover:border-brand-sky hover:bg-stone-50"
           }`}
         >
           <input
@@ -101,38 +101,38 @@ export default function FileUploadStep({ onParsed }) {
           {loading ? (
             <div className="flex flex-col items-center gap-3">
               <div className="w-8 h-8 border-4 border-brand-sky border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm text-gray-500">Parsing file…</p>
+              <p className="text-sm text-stone-500">Parsing file…</p>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3">
-              <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center">
-                <FaUpload className="text-gray-400 text-xl" />
+              <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center">
+                <FaUpload className="text-stone-400 text-xl" />
               </div>
               <div>
-                <p className="font-semibold text-gray-700">Drop your file here, or click to browse</p>
-                <p className="text-xs text-gray-400 mt-1">Supports .xlsx · .xls · .csv</p>
+                <p className="font-semibold text-stone-700">Drop your file here, or click to browse</p>
+                <p className="text-xs text-stone-400 mt-1">Supports .xlsx · .xls · .csv</p>
               </div>
             </div>
           )}
         </div>
       ) : (
         /* File preview after parse */
-        <div className="border border-gray-200 rounded-xl p-5 space-y-4 bg-white">
+        <div className="border border-stone-200 rounded-xl p-5 space-y-4 bg-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-brand-success-tint rounded-lg flex items-center justify-center">
                 <FaCheckCircle className="text-brand-mint text-lg" />
               </div>
               <div>
-                <p className="font-semibold text-gray-800 text-sm">{preview.fileName}</p>
-                <p className="text-xs text-gray-500">
+                <p className="font-semibold text-stone-800 text-sm">{preview.fileName}</p>
+                <p className="text-xs text-stone-500">
                   {preview.rows.length} rows · {preview.headers.length} columns detected
                 </p>
               </div>
             </div>
             <button
               onClick={() => { setPreview(null); onParsed(null); }}
-              className="text-gray-400 hover:text-red-500 transition-colors"
+              className="text-stone-400 hover:text-brand-danger transition-colors"
               aria-label={`Remove ${preview.fileName} and choose a different file`}
             >
               <FaTimesCircle />
@@ -145,29 +145,29 @@ export default function FileUploadStep({ onParsed }) {
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-lg border border-gray-100">
+          <div className="overflow-x-auto rounded-lg border border-stone-100">
             <table className="text-xs w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-stone-50">
                 <tr>
                   {preview.headers.slice(0, 6).map((h) => (
-                    <th key={h} className="px-3 py-2 text-left font-semibold text-gray-600 whitespace-nowrap">
+                    <th key={h} className="px-3 py-2 text-left font-semibold text-stone-600 whitespace-nowrap">
                       {h}
                     </th>
                   ))}
                   {preview.headers.length > 6 && (
-                    <th className="px-3 py-2 text-gray-400">+{preview.headers.length - 6} more</th>
+                    <th className="px-3 py-2 text-stone-400">+{preview.headers.length - 6} more</th>
                   )}
                 </tr>
               </thead>
               <tbody>
                 {preview.rows.slice(0, 3).map((row, i) => (
-                  <tr key={i} className="border-t border-gray-100">
+                  <tr key={i} className="border-t border-stone-100">
                     {preview.headers.slice(0, 6).map((h) => (
-                      <td key={h} className="px-3 py-2 text-gray-600 truncate max-w-[120px]">
+                      <td key={h} className="px-3 py-2 text-stone-600 truncate max-w-[120px]">
                         {String(row[h] ?? "")}
                       </td>
                     ))}
-                    {preview.headers.length > 6 && <td className="px-3 py-2 text-gray-300">…</td>}
+                    {preview.headers.length > 6 && <td className="px-3 py-2 text-stone-300">…</td>}
                   </tr>
                 ))}
               </tbody>
@@ -177,7 +177,7 @@ export default function FileUploadStep({ onParsed }) {
       )}
 
       {error && (
-        <p className="text-sm text-red-600 flex items-center gap-2" role="alert" aria-live="polite">
+        <p className="text-sm text-brand-danger flex items-center gap-2" role="alert" aria-live="polite">
           <FaTimesCircle /> {error}
         </p>
       )}

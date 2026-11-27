@@ -77,7 +77,7 @@ const ProfileImage = ({
         .slice(0, 2) || "U";
     return (
       <div
-        className={`${className} bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-medium`}
+        className={`${className} bg-gradient-to-br from-brand-sky to-brand-sky flex items-center justify-center text-white font-medium`}
       >
         <span className="text-sm">{initials}</span>
       </div>
@@ -88,9 +88,9 @@ const ProfileImage = ({
     <div className="relative">
       {isLoading && (
         <div
-          className={`${className} bg-gray-200 animate-pulse flex items-center justify-center`}
+          className={`${className} bg-stone-200 animate-pulse flex items-center justify-center`}
         >
-          <div className="w-4 h-4 bg-gray-300 rounded-full"></div>
+          <div className="w-4 h-4 bg-stone-300 rounded-full"></div>
         </div>
       )}
       {imageSrc && (

@@ -8,41 +8,41 @@
 
 :root {
   /* Brand Colors - NightOwl Developers */
-  --brand-navy: #314855;
-  --brand-sky: #5cc3e8;
-  --brand-sunshine: #ffdb00;
-  --brand-mint: #79ceb8;
-  --brand-coral: #e95f5c;
+  --brand-navy: #2b3440;
+  --brand-sky: #3f6e8c;
+  --brand-sunshine: #f1e6c8;
+  --brand-mint: #2f6b55;
+  --brand-coral: #a6532f;
 
   /* Surfaces: warm-neutral, navy-tinted rather than stark white/gray */
-  --bg-primary: #faf9f7;
+  --bg-primary: #f6f8fa;
   --bg-secondary: #ffffff;
   --bg-glass: #ffffff;
-  --bg-glass-hover: #f5f4f2;
+  --bg-glass-hover: #eef2f5;
   --bg-card: #ffffff;
   --bg-modal: #ffffff;
 
   /* Text Colors */
-  --text-primary: #314855;
-  --text-secondary: #4b5f6c;
-  --text-muted: #8593a0;
+  --text-primary: #2b3440;
+  --text-secondary: #4f5b68;
+  --text-muted: #64707d;
 
   /* Accent Colors using Brand Colors */
-  --accent-primary: #5cc3e8;
-  --accent-secondary: #314855;
-  --accent-success: #79ceb8;
-  --accent-warning: #ffdb00;
-  --accent-error: #e95f5c;
+  --accent-primary: #3f6e8c;
+  --accent-secondary: #2b3440;
+  --accent-success: #2f6b55;
+  --accent-warning: #f1e6c8;
+  --accent-error: #a6532f;
 
   /* Soft, single-layer shadows -- no heavy glass glow */
-  --shadow-glass: 0 1px 2px rgba(49, 72, 85, 0.06), 0 1px 3px rgba(49, 72, 85, 0.08);
-  --shadow-neumorphism: 0 1px 2px rgba(49, 72, 85, 0.06), 0 1px 3px rgba(49, 72, 85, 0.08);
-  --shadow-card: 0 1px 2px rgba(49, 72, 85, 0.06), 0 1px 3px rgba(49, 72, 85, 0.08);
-  --shadow-hover: 0 4px 12px rgba(49, 72, 85, 0.1);
-  --shadow-focus: 0 0 0 3px rgba(92, 195, 232, 0.25);
+  --shadow-glass: 0 1px 2px rgba(43, 52, 64, 0.06), 0 1px 3px rgba(43, 52, 64, 0.08);
+  --shadow-neumorphism: 0 1px 2px rgba(43, 52, 64, 0.06), 0 1px 3px rgba(43, 52, 64, 0.08);
+  --shadow-card: 0 1px 2px rgba(43, 52, 64, 0.06), 0 1px 3px rgba(43, 52, 64, 0.08);
+  --shadow-hover: 0 4px 12px rgba(43, 52, 64, 0.1);
+  --shadow-focus: 0 0 0 3px rgba(63, 110, 140, 0.25);
 
   /* Restrained borders -- solid, not translucent-glass */
-  --border-glass: 1px solid #e8e6e1;
+  --border-glass: 1px solid #e3e8ee;
   --border-radius: 12px;
   --border-radius-lg: 16px;
   --border-radius-xl: 20px;
@@ -66,20 +66,8 @@
   overflow: hidden;
 }
 
-.glass-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(92, 195, 232, 0.2);
-  opacity: 0.6;
-}
-
-.glass-card:hover {
-  background: var(--bg-glass-hover);
-}
+/* Plain white card (Misty blue redesign): no top highlight line and no
+   grey hover wash, which made whole cards flicker under the pointer. */
 
 /* Enhanced Neumorphism Button */
 .neuro-button {
@@ -103,7 +91,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: rgba(92, 195, 232, 0.1);
+  background: rgba(63, 110, 140, 0.1);
   transition: left 0.5s;
 }
 
@@ -156,8 +144,8 @@
 }
 
 .fab:hover {
-  transform: scale(1.15);
-  box-shadow: 0 16px 48px rgba(92, 195, 232, 0.4);
+  transform: scale(1.05);
+  box-shadow: 0 16px 48px rgba(63, 110, 140, 0.4);
   background: var(--brand-navy);
 }
 
@@ -240,11 +228,13 @@
   background: var(--bg-glass);
   backdrop-filter: var(--backdrop-blur);
   border: var(--border-glass);
-  border-radius: 12px;
-  padding: 16px;
+  border: 1px solid #cfd7df;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
   color: var(--text-primary);
-  font-size: 16px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
   width: 100%;
   position: relative;
 }
@@ -253,8 +243,6 @@
   outline: none;
   border-color: var(--accent-primary);
   box-shadow: var(--shadow-focus);
-  background: var(--bg-glass-hover);
-  transform: translateY(-1px);
 }
 
 .glass-input::placeholder {
@@ -271,32 +259,28 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 16px;
-  border-radius: 24px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  backdrop-filter: var(--backdrop-blur);
-  transition: all 0.3s;
 }
 
+/* Same pills as the storefront and admin cards (text passes WCAG AA). */
 .status-available {
-  background: rgba(5, 150, 105, 0.15);
-  color: var(--accent-success);
-  border: 1px solid rgba(5, 150, 105, 0.3);
+  background: #e2f0ea;
+  color: #2f6b55;
 }
 
 .status-reserved {
-  background: rgba(217, 119, 6, 0.15);
-  color: var(--accent-warning);
-  border: 1px solid rgba(217, 119, 6, 0.3);
+  background: #f1e6c8;
+  color: #2b3440;
 }
 
 .status-sold {
-  background: rgba(220, 38, 38, 0.15);
-  color: var(--accent-error);
-  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: #2b3440;
+  color: #ffffff;
 }
 
 /* Enhanced Responsive Design */
@@ -354,7 +338,7 @@
 
 /* Brand overlay */
 .gradient-overlay {
-  background: rgba(92, 195, 232, 0.1);
+  background: rgba(63, 110, 140, 0.1);
 }
 
 /* Enhanced card hover effects */
@@ -376,13 +360,13 @@
   border-radius: var(--border-radius);
   font-weight: 600;
   transition: all 0.3s;
-  box-shadow: 0 4px 15px rgba(92, 195, 232, 0.3);
+  box-shadow: 0 4px 15px rgba(63, 110, 140, 0.3);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
   background: var(--brand-navy);
-  box-shadow: 0 8px 25px rgba(92, 195, 232, 0.4);
+  box-shadow: 0 8px 25px rgba(63, 110, 140, 0.4);
 }
 
 .btn-secondary {

@@ -188,34 +188,35 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
 
   if (loadingAccess) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-stone-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading access...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-sky mx-auto mb-4"></div>
+          <p className="text-stone-600">Loading access...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-stone-50">
       <div className="p-6 space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border p-6">
+        <div className="text-left">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => navigate("/admin/products")}
-                className="p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 transition-colors"
                 title="Back to Products"
+                aria-label="Back to Products"
               >
                 <FaArrowLeft />
               </button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-[26px] font-extrabold text-stone-900">
                   {isEditMode ? "Edit Product" : "Add New Product"}
                 </h1>
-                <p className="text-gray-600 mt-1">
+                <p className="text-stone-600 mt-1">
                   {isEditMode
                     ? "Update product details and manage visibility"
                     : "Create a new product listing for your marketplace"}
@@ -232,11 +233,11 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
             <div className="xl:col-span-4 space-y-6">
               {/* Product Form Fields */}
               <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-                <div className="bg-gray-50 border-b p-4">
-                  <h2 className="font-semibold text-gray-900">
+                <div className="bg-stone-50 border-b p-4">
+                  <h2 className="text-base font-bold text-stone-900">
                     Product Details
                   </h2>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-stone-600 text-sm">
                     {isEditMode
                       ? "Edit the product information below"
                       : "Enter the basic product information"}
@@ -255,11 +256,11 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
 
               {/* Product Settings */}
               <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-                <div className="bg-gray-50 border-b p-4">
-                  <h2 className="font-semibold text-gray-900">
+                <div className="bg-stone-50 border-b p-4">
+                  <h2 className="text-base font-bold text-stone-900">
                     Product Settings
                   </h2>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-stone-600 text-sm">
                     Configure availability and visibility options
                   </p>
                 </div>
@@ -278,13 +279,13 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
 
               {/* Action Buttons */}
               <div className="bg-white rounded-lg shadow-sm border p-6">
-                <h3 className="font-semibold text-gray-900 mb-4">Actions</h3>
+                <h3 className="text-base font-bold text-stone-900 mb-4">Actions</h3>
 
                 <div className="space-y-3">
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full flex items-center justify-center gap-2 bg-brand-sky hover:bg-brand-navy disabled:bg-gray-400 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+                    className="w-full flex items-center justify-center gap-2 bg-brand-sky hover:bg-brand-navy disabled:bg-stone-400 text-white font-medium py-3 px-4 rounded-lg transition-colors"
                   >
                     {isEditMode ? (
                       <FaSave className="text-sm" />
@@ -315,7 +316,7 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
                         type="button"
                         onClick={handleDelete}
                         disabled={loading}
-                        className="w-full flex items-center justify-center gap-2 bg-brand-coral hover:bg-brand-navy disabled:bg-brand-coral/50 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
+                        className="w-full flex items-center justify-center gap-2 border border-brand-danger bg-white text-brand-danger hover:bg-brand-danger-tint disabled:opacity-50 font-bold py-3 px-4 rounded-lg transition-colors whitespace-nowrap"
                       >
                         <FaTrash className="text-sm" />
                         Delete Product
@@ -327,22 +328,22 @@ const ProductManager = ({ product = null, onRefresh = null }) => {
 
               {/* Form Tips */}
               <div className="bg-white rounded-lg shadow-sm border p-6">
-                <h3 className="font-semibold text-gray-900 mb-4">Tips</h3>
-                <div className="space-y-3 text-sm text-gray-600">
+                <h3 className="text-base font-bold text-stone-900 mb-4">Tips</h3>
+                <div className="space-y-3 text-sm text-stone-600">
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-600 font-bold">•</span>
+                    <span className="text-brand-sky font-bold">•</span>
                     <p>Use high-quality images for better visibility</p>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-600 font-bold">•</span>
+                    <span className="text-brand-sky font-bold">•</span>
                     <p>Write detailed descriptions to attract buyers</p>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-600 font-bold">•</span>
+                    <span className="text-brand-sky font-bold">•</span>
                     <p>Set competitive pricing for faster sales</p>
                   </div>
                   <div className="flex items-start gap-2">
-                    <span className="text-blue-600 font-bold">•</span>
+                    <span className="text-brand-sky font-bold">•</span>
                     <p>Preview your product before publishing</p>
                   </div>
                 </div>

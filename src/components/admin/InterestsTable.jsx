@@ -181,18 +181,18 @@ const InterestsTable = () => {
   }, [filteredAndSorted, products]);
 
   return (
-    <div className="p-6 bg-white shadow-sm rounded-xl mt-10 border border-gray-100">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b pb-4 border-gray-100">
+    <div className="p-6 bg-white shadow-sm rounded-xl mt-10 border border-stone-100">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4 border-b pb-4 border-stone-100">
         <div className="flex flex-wrap items-center gap-4">
-          <h3 className="text-xl font-bold text-gray-800">Interested Users</h3>
-          <div className="flex bg-gray-100 p-0.5 rounded-lg border border-gray-200">
+          <h3 className="text-xl font-bold text-stone-800">Interested Users</h3>
+          <div className="flex bg-stone-100 p-0.5 rounded-lg border border-stone-200">
             <button
               onClick={() => setActiveTab("active")}
               aria-pressed={activeTab === "active"}
               className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-all ${
                 activeTab === "active"
                   ? "bg-white text-brand-navy shadow-sm"
-                  : "text-gray-500 hover:text-gray-800"
+                  : "text-stone-500 hover:text-stone-800"
               }`}
             >
               Active
@@ -203,7 +203,7 @@ const InterestsTable = () => {
               className={`px-4 py-1.5 text-xs font-semibold rounded-md transition-all ${
                 activeTab === "resolved"
                   ? "bg-white text-brand-navy shadow-sm"
-                  : "text-gray-500 hover:text-gray-800"
+                  : "text-stone-500 hover:text-stone-800"
               }`}
             >
               Resolved
@@ -232,16 +232,16 @@ const InterestsTable = () => {
       </div>
 
       {interestsRestricted ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-stone-500">
           Interest details are only visible to admins.
         </p>
       ) : filteredAndSorted.length === 0 ? (
-        <p className="text-sm text-gray-500">No matching users found.</p>
+        <p className="text-sm text-stone-500">No matching users found.</p>
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-sm table-auto border rounded">
-              <thead className="bg-gray-50 text-gray-600 text-left border-b border-gray-200">
+              <thead className="bg-stone-50 text-stone-600 text-left border-b border-stone-200">
                 <tr>
                   <th className="px-4 py-3">#</th>
                   <th className="px-4 py-3">Name</th>
@@ -258,21 +258,21 @@ const InterestsTable = () => {
                 {paginated.map((entry, index) => (
                   <tr
                     key={index}
-                    className="border-t hover:bg-gray-50/50 transition whitespace-nowrap align-middle"
+                    className="border-t hover:bg-stone-50/50 transition whitespace-nowrap align-middle"
                   >
-                    <td className="px-4 py-3 text-gray-500 font-medium">
+                    <td className="px-4 py-3 text-stone-500 font-medium">
                       {(page - 1) * ITEMS_PER_PAGE + index + 1}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-gray-800">{entry.name}</td>
-                    <td className="px-4 py-3 text-gray-600">{entry.email}</td>
-                    <td className="px-4 py-3 text-gray-600">{entry.phone}</td>
-                    <td className="px-4 py-3 text-gray-800">
+                    <td className="px-4 py-3 font-semibold text-stone-800">{entry.name}</td>
+                    <td className="px-4 py-3 text-stone-600">{entry.email}</td>
+                    <td className="px-4 py-3 text-stone-600">{entry.phone}</td>
+                    <td className="px-4 py-3 text-stone-800">
                       {products[entry.productId]?.title || "—"}
                     </td>
-                    <td className="px-4 py-3 text-gray-600">
+                    <td className="px-4 py-3 text-stone-600">
                       {entry.deliveryPreference || "—"}
                     </td>
-                    <td className="px-4 py-3 text-gray-500">
+                    <td className="px-4 py-3 text-stone-500">
                       {entry.timestamp
                         ? new Date(entry.timestamp).toLocaleString()
                         : "—"}
@@ -284,8 +284,8 @@ const InterestsTable = () => {
                         aria-label={`Mark ${entry.name}'s interest as ${entry.resolved ? "Active" : "Resolved"}`}
                         className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
                           entry.resolved
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                            : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                            ? "bg-brand-success-tint text-brand-mint-text border-brand-success-tint hover:bg-brand-success-tint"
+                            : "bg-brand-warn-tint text-brand-warn border-brand-sunshine hover:bg-brand-warn-tint"
                         }`}
                       >
                         {entry.resolved ? "Resolved" : "Active"}
@@ -300,7 +300,7 @@ const InterestsTable = () => {
                           )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex text-green-600 hover:text-green-700 text-lg transition-colors p-1"
+                          className="inline-flex text-brand-mint hover:text-brand-mint-text text-lg transition-colors p-1"
                           title="Chat on WhatsApp"
                           aria-label={`Message ${entry.name} on WhatsApp`}
                         >

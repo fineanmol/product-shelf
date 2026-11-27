@@ -97,13 +97,13 @@ function SummaryCards() {
         title: "My Products",
         value: productCount,
         icon: <FaBox className="text-brand-sky" />,
-        bgColor: "bg-blue-50",
+        bgColor: "bg-brand-tint",
       },
       {
         title: "Customer Interests",
         value: interestCount,
-        icon: <FaUsers className="text-green-600" />,
-        bgColor: "bg-green-100",
+        icon: <FaUsers className="text-brand-mint" />,
+        bgColor: "bg-brand-success-tint",
       },
     ];
 
@@ -112,13 +112,13 @@ function SummaryCards() {
         title: "Total Feedback",
         value: feedbackCount,
         icon: <FaCommentDots className="text-brand-navy" />,
-        bgColor: "bg-blue-50",
+        bgColor: "bg-brand-tint",
       },
       {
         title: "Pending Feedback",
         value: pendingFeedbackCount,
-        icon: <FaClock className="text-orange-600" />,
-        bgColor: "bg-orange-100",
+        icon: <FaClock className="text-brand-warn" />,
+        bgColor: "bg-brand-warn-tint",
       },
     ];
 
@@ -142,10 +142,10 @@ function SummaryCards() {
             className="bg-white rounded-lg shadow-sm border p-6 animate-pulse"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-gray-200 rounded-lg"></div>
+              <div className="w-12 h-12 bg-stone-200 rounded-lg"></div>
               <div className="flex-1">
-                <div className="h-4 bg-gray-200 rounded w-24 mb-2"></div>
-                <div className="h-6 bg-gray-200 rounded w-16"></div>
+                <div className="h-4 bg-stone-200 rounded w-24 mb-2"></div>
+                <div className="h-6 bg-stone-200 rounded w-16"></div>
               </div>
             </div>
           </div>
@@ -168,8 +168,8 @@ function SummaryCards() {
               {card.icon}
             </div>
             <div>
-              <p className="text-sm text-gray-600">{card.title}</p>
-              <p className="text-2xl font-bold text-gray-900">{card.value}</p>
+              <p className="text-sm text-stone-600">{card.title}</p>
+              <p className="text-2xl font-bold text-stone-900">{card.value}</p>
             </div>
           </div>
         </div>

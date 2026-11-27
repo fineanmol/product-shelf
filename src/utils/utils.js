@@ -52,3 +52,15 @@ export const getConditionLabel = (val) => {
   return `${iconMap[normalized] || ""} ${normalized}`;
 };
 
+
+// Some products store a link in `source` instead of a shop name; show just
+// the host (e.g. "amzn.to") so labels stay short.
+export const sourceLabel = (source) => {
+  if (!source) return "";
+  if (!/^https?:\/\//i.test(source)) return source;
+  try {
+    return new URL(source).hostname.replace(/^www\./, "");
+  } catch {
+    return source;
+  }
+};

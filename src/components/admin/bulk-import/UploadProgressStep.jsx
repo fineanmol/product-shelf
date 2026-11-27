@@ -37,7 +37,7 @@ export default function UploadProgressStep({
             ? "Import Complete!"
             : "Uploading Products…"}
         </h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-stone-500 mt-1">
           {retrying
             ? "Re-uploading only the rows that failed…"
             : isComplete
@@ -48,12 +48,12 @@ export default function UploadProgressStep({
 
       {/* Progress bar */}
       <div className="space-y-2">
-        <div className="flex justify-between text-xs text-gray-500">
+        <div className="flex justify-between text-xs text-stone-500">
           <span>{results.length} of {rows.length} processed</span>
           <span>{progress}%</span>
         </div>
         <div
-          className="h-3 bg-gray-100 rounded-full overflow-hidden"
+          className="h-3 bg-stone-100 rounded-full overflow-hidden"
           role="progressbar"
           aria-valuenow={progress}
           aria-valuemin={0}
@@ -70,15 +70,15 @@ export default function UploadProgressStep({
       {/* Summary cards */}
       {results.length > 0 && (
         <div className="grid grid-cols-2 gap-4">
-          <div className="p-4 bg-green-50 border border-green-100 rounded-xl text-center">
+          <div className="p-4 bg-brand-success-tint border border-brand-success-tint rounded-xl text-center">
             <FaCheckCircle className="text-brand-mint mx-auto mb-1 text-xl" />
-            <p className="text-2xl font-bold text-gray-800">{done}</p>
-            <p className="text-xs text-gray-500">Uploaded</p>
+            <p className="text-2xl font-bold text-stone-800">{done}</p>
+            <p className="text-xs text-stone-500">Uploaded</p>
           </div>
-          <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-center">
-            <FaTimesCircle className="text-red-400 mx-auto mb-1 text-xl" />
-            <p className="text-2xl font-bold text-gray-800">{failed}</p>
-            <p className="text-xs text-gray-500">Failed</p>
+          <div className="p-4 bg-brand-danger-tint border border-brand-danger-tint rounded-xl text-center">
+            <FaTimesCircle className="text-brand-danger mx-auto mb-1 text-xl" />
+            <p className="text-2xl font-bold text-stone-800">{failed}</p>
+            <p className="text-xs text-stone-500">Failed</p>
           </div>
         </div>
       )}
@@ -86,7 +86,7 @@ export default function UploadProgressStep({
       {/* Row-by-row status list (last 20 processed) */}
       {results.length > 0 && (
         <div
-          className="max-h-64 overflow-y-auto border border-gray-100 rounded-xl divide-y divide-gray-50"
+          className="max-h-64 overflow-y-auto border border-stone-100 rounded-xl divide-y divide-stone-50"
           aria-live="polite"
           aria-label="Import row status log"
         >
@@ -94,10 +94,10 @@ export default function UploadProgressStep({
             <div key={i} className="flex items-center gap-3 px-4 py-2.5 text-sm">
               {r.status === "success"
                 ? <FaCheckCircle className="text-brand-mint flex-shrink-0" />
-                : <FaTimesCircle className="text-red-400 flex-shrink-0" />}
-              <span className="flex-1 truncate text-gray-700">{r.row?.title || `Row ${r.rowIndex}`}</span>
+                : <FaTimesCircle className="text-brand-danger flex-shrink-0" />}
+              <span className="flex-1 truncate text-stone-700">{r.row?.title || `Row ${r.rowIndex}`}</span>
               {r.status === "error" && (
-                <span className="text-xs text-red-400 truncate max-w-[160px]">{r.error}</span>
+                <span className="text-xs text-brand-danger truncate max-w-[160px]">{r.error}</span>
               )}
             </div>
           ))}
@@ -106,7 +106,7 @@ export default function UploadProgressStep({
 
       {/* Uploading spinner */}
       {uploading && (
-        <div className="flex items-center gap-3 text-sm text-gray-500">
+        <div className="flex items-center gap-3 text-sm text-stone-500">
           <FaSpinner className="animate-spin text-brand-sky" />
           Uploading in batches of 10…
         </div>
@@ -114,7 +114,7 @@ export default function UploadProgressStep({
 
       {/* Retrying spinner (distinct from the initial-upload spinner above) */}
       {retrying && (
-        <div className="flex items-center gap-3 text-sm text-gray-500">
+        <div className="flex items-center gap-3 text-sm text-stone-500">
           <FaSpinner className="animate-spin text-brand-sky" />
           Retrying failed rows in batches of 10…
         </div>
@@ -134,7 +134,7 @@ export default function UploadProgressStep({
               <button
                 onClick={onRetryFailed}
                 disabled={retrying}
-                className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2.5 border border-stone-200 text-stone-700 rounded-lg hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
               >
                 {retrying && <FaSpinner className="animate-spin" />}
                 {retrying ? "Retrying…" : "Retry Failed Rows"}
@@ -142,7 +142,7 @@ export default function UploadProgressStep({
               <button
                 onClick={downloadFailedRows}
                 disabled={retrying}
-                className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2.5 border border-stone-200 text-stone-700 rounded-lg hover:bg-stone-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
               >
                 Download Failed Rows
               </button>

@@ -338,14 +338,14 @@ export default function BulkImport() {
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-stone-50">
       <div className="max-w-4xl mx-auto p-6 space-y-6">
 
         {/* Page header */}
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate("/admin/products")}
-            className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-brand-navy transition-colors"
+            className="p-2 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-brand-navy transition-colors"
           >
             <FaArrowLeft />
           </button>
@@ -354,14 +354,14 @@ export default function BulkImport() {
               <FaFileUpload className="text-brand-sky" />
               <h1 className="text-2xl font-bold text-brand-navy">Bulk Import Products</h1>
             </div>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-sm text-stone-500 mt-0.5">
               Import up to 200 products at once from an Excel or CSV file
             </p>
           </div>
         </div>
 
         {/* Step progress bar */}
-        <div className="bg-white rounded-xl border border-gray-200 p-4">
+        <div className="bg-white rounded-xl border border-stone-200 p-4">
           <div className="flex items-center">
             {STEPS.map((label, i) => (
               <React.Fragment key={i}>
@@ -369,18 +369,18 @@ export default function BulkImport() {
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                     i < step ? "bg-brand-mint text-white"
                     : i === step ? "bg-brand-sky text-white"
-                    : "bg-gray-100 text-gray-400"
+                    : "bg-stone-100 text-stone-400"
                   }`}>
                     {i < step ? "✓" : i + 1}
                   </div>
                   <span className={`text-xs font-medium hidden sm:block ${
-                    i === step ? "text-brand-navy" : i < step ? "text-brand-mint" : "text-gray-400"
+                    i === step ? "text-brand-navy" : i < step ? "text-brand-mint" : "text-stone-400"
                   }`}>
                     {label}
                   </span>
                 </div>
                 {i < STEPS.length - 1 && (
-                  <div className={`flex-1 h-0.5 mx-2 transition-colors ${i < step ? "bg-brand-mint" : "bg-gray-100"}`} />
+                  <div className={`flex-1 h-0.5 mx-2 transition-colors ${i < step ? "bg-brand-mint" : "bg-stone-100"}`} />
                 )}
               </React.Fragment>
             ))}
@@ -388,7 +388,7 @@ export default function BulkImport() {
         </div>
 
         {/* Step content */}
-        <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+        <div className="bg-white rounded-xl border border-stone-200 p-6 shadow-sm">
           {step === 0 && <FileUploadStep onParsed={handleParsed} />}
           {step === 1 && (
             <ColumnMapperStep
@@ -436,14 +436,14 @@ export default function BulkImport() {
             <button
               onClick={() => setStep((s) => Math.max(0, s - 1))}
               disabled={step === 0}
-              className="px-5 py-2.5 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+              className="px-5 py-2.5 border border-stone-200 text-stone-700 rounded-lg hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm font-medium"
             >
               ← Back
             </button>
 
             {step === 0 && (
               <button onClick={goToMapper} disabled={!parsedData}
-                className="px-6 py-2.5 bg-brand-sky hover:bg-brand-navy text-white font-semibold rounded-lg transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed text-sm">
+                className="px-6 py-2.5 bg-brand-sky hover:bg-brand-navy text-white font-semibold rounded-lg transition-colors disabled:bg-stone-300 disabled:cursor-not-allowed text-sm">
                 Next: Map Columns →
               </button>
             )}
@@ -461,7 +461,7 @@ export default function BulkImport() {
             )}
             {step === 3 && (
               <button onClick={handleUpload} disabled={uploadableCount === 0}
-                className="px-6 py-2.5 bg-brand-mint hover:bg-green-600 text-white font-semibold rounded-lg transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed text-sm">
+                className="px-6 py-2.5 bg-brand-mint hover:bg-brand-mint text-white font-semibold rounded-lg transition-colors disabled:bg-stone-300 disabled:cursor-not-allowed text-sm">
                 Upload {uploadableCount} Product{uploadableCount !== 1 ? "s" : ""} →
               </button>
             )}

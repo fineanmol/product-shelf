@@ -145,7 +145,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 font-sans bg-white">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 font-sans bg-white text-left">
       {/* Left Column - Hero/Branding (visible on lg screens and up) */}
       <div className="hidden lg:flex lg:col-span-5 bg-brand-navy flex-col justify-between p-10 text-white relative overflow-hidden">
         {/* Subtle background pattern */}
@@ -153,7 +153,7 @@ const Login = () => {
           className="absolute inset-0 opacity-[0.04] pointer-events-none"
           style={{
             backgroundImage:
-              "radial-gradient(var(--login-dot-color, #5cc3e8) 1px, transparent 1px)",
+              "radial-gradient(var(--login-dot-color, #8db3cc) 1px, transparent 1px)",
             backgroundSize: "28px 28px",
           }}
         ></div>
@@ -165,64 +165,44 @@ const Login = () => {
           </div>
           <div>
             <span className="font-bold text-lg leading-none tracking-tight block">SkyMarket</span>
-            <span className="text-[10px] text-brand-sky font-semibold tracking-wider uppercase block mt-0.5">Management Console</span>
+            <span className="text-[10px] text-brand-mist font-semibold tracking-wider uppercase block mt-0.5">Management Console</span>
           </div>
         </div>
 
         {/* Hero Content */}
         <div className="relative space-y-5 my-auto">
           <div>
-            <span className="inline-block text-caption font-bold uppercase tracking-widest text-brand-sky/80 mb-3">
+            <span className="inline-block text-caption font-bold uppercase tracking-widest text-brand-mist mb-3">
               ✦ Built for sellers
             </span>
-            <h2 className="text-display leading-tight">
+            <h2 className="text-display leading-tight text-white">
               Manage your store <br />
               with absolute ease.
             </h2>
-            <p className="text-body text-blue-100/60 mt-3 max-w-xs">
+            <p className="text-body-lg text-stone-300 mt-3 max-w-sm">
               List products, track customer interests, and coordinate deliveries — all in one place.
             </p>
-          </div>
-
-          {/* Dashboard screenshot mock-frame */}
-          <div className="rounded-xl overflow-hidden border border-white/10 shadow-soft-lg">
-            {/* Browser chrome bar */}
-            <div className="flex items-center gap-1.5 bg-white/10 px-3 py-2 border-b border-white/10">
-              <span className="w-2.5 h-2.5 rounded-full bg-brand-coral/70"></span>
-              <span className="w-2.5 h-2.5 rounded-full bg-brand-sunshine/70"></span>
-              <span className="w-2.5 h-2.5 rounded-full bg-brand-mint/70"></span>
-              <div className="ml-2 flex-1 bg-white/10 rounded px-2 py-0.5 text-[10px] text-white/40 font-mono truncate">
-                skymarket.app/admin
-              </div>
-            </div>
-            {/* Screenshot image */}
-            <img
-              src="/login_hero.png"
-              alt="SkyMarket admin dashboard preview"
-              className="w-full object-cover object-top"
-              style={{ maxHeight: "220px" }}
-            />
           </div>
 
           {/* Feature bullets */}
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-brand-sky flex-shrink-0"></span>
-              <span className="text-caption font-medium text-blue-100/70">Real-time interest tracking</span>
+              <span className="w-2 h-2 rounded-full bg-brand-mist flex-shrink-0"></span>
+              <span className="text-body font-medium text-stone-200">Real-time interest tracking</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-brand-mint flex-shrink-0"></span>
-              <span className="text-caption font-medium text-blue-100/70">Secure Firebase authentication</span>
+              <span className="w-2 h-2 rounded-full bg-[#9fcfc0] flex-shrink-0"></span>
+              <span className="text-body font-medium text-stone-200">Secure Firebase authentication</span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="w-2 h-2 rounded-full bg-brand-sunshine flex-shrink-0"></span>
-              <span className="text-caption font-medium text-blue-100/70">Automated seller onboarding</span>
+              <span className="text-body font-medium text-stone-200">Automated seller onboarding</span>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="relative text-caption text-blue-100/30">
+        <div className="relative text-caption text-stone-400">
           &copy; {new Date().getFullYear()} SkyMarket. All rights reserved.
         </div>
       </div>

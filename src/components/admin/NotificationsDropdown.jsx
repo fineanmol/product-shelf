@@ -161,7 +161,7 @@ const NotificationsDropdown = ({ userRole }) => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-gray-600 hover:text-gray-900 focus:outline-none"
+        className="relative p-2 text-stone-600 hover:text-stone-900 focus:outline-none"
         aria-label={
           unreadCount > 0
             ? `Notifications, ${unreadCount} unread`
@@ -172,7 +172,7 @@ const NotificationsDropdown = ({ userRole }) => {
       >
         <FaBell className="text-xl" />
         {unreadCount > 0 && (
-          <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">
+          <span className="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-brand-danger rounded-full">
             {unreadCount}
           </span>
         )}
@@ -185,7 +185,7 @@ const NotificationsDropdown = ({ userRole }) => {
           aria-label="Notifications"
         >
           <div className="p-3 border-b flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">
+            <h3 className="text-lg font-semibold text-stone-900">
               Notifications
             </h3>
             {unreadCount > 0 && (
@@ -201,7 +201,7 @@ const NotificationsDropdown = ({ userRole }) => {
 
           <div className="max-h-[80vh] sm:max-h-96 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="p-3 text-center text-gray-500">
+              <div className="p-3 text-center text-stone-500">
                 No notifications
               </div>
             ) : (
@@ -220,8 +220,8 @@ const NotificationsDropdown = ({ userRole }) => {
                   aria-label={`Notification: ${notification.name} is interested in ${notification.productTitle}${
                     notification.viewed ? "" : " (unread)"
                   }`}
-                  className={`p-3 border-b hover:bg-gray-50 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-sky ${
-                    !notification.viewed ? "bg-blue-50" : ""
+                  className={`p-3 border-b hover:bg-stone-50 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-sky ${
+                    !notification.viewed ? "bg-brand-tint" : ""
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -235,11 +235,11 @@ const NotificationsDropdown = ({ userRole }) => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-medium text-gray-900 text-sm sm:text-base line-clamp-1">
+                          <p className="font-medium text-stone-900 text-sm sm:text-base line-clamp-1">
                             {notification.productTitle}
                           </p>
-                          <div className="flex items-center gap-1.5 mt-0.5 text-xs sm:text-sm text-gray-600">
-                            <FaMoneyBill className="text-gray-400" />
+                          <div className="flex items-center gap-1.5 mt-0.5 text-xs sm:text-sm text-stone-600">
+                            <FaMoneyBill className="text-stone-400" />
                             <span>
                               {notification.productCurrency}{" "}
                               {notification.productPrice}
@@ -251,7 +251,7 @@ const NotificationsDropdown = ({ userRole }) => {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Message ${notification.name} on WhatsApp`}
-                          className="text-green-600 hover:text-green-700 p-1 -mt-1 -mr-1"
+                          className="text-brand-mint hover:text-brand-mint-text p-1 -mt-1 -mr-1"
                           onClick={(e) => e.stopPropagation()}
                           onKeyDown={(e) => e.stopPropagation()}
                         >
@@ -260,25 +260,25 @@ const NotificationsDropdown = ({ userRole }) => {
                       </div>
 
                       <div className="mt-2">
-                        <p className="text-sm font-medium text-gray-800">
+                        <p className="text-sm font-medium text-stone-800">
                           {notification.name}{" "}
-                          <span className="text-gray-500 font-normal">
+                          <span className="text-stone-500 font-normal">
                             is interested
                           </span>
                         </p>
-                        <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-xs text-gray-600">
+                        <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-xs text-stone-600">
                           <div className="flex items-center gap-1.5">
-                            <FaEnvelope className="text-gray-400" />
+                            <FaEnvelope className="text-stone-400" />
                             <span className="truncate">
                               {notification.email}
                             </span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <FaPhone className="text-gray-400" />
+                            <FaPhone className="text-stone-400" />
                             <span>{notification.phone}</span>
                           </div>
                           <div className="flex items-center gap-1.5 sm:col-span-2 mt-0.5">
-                            <FaClock className="text-gray-400" />
+                            <FaClock className="text-stone-400" />
                             <span>
                               {new Date(
                                 notification.timestamp

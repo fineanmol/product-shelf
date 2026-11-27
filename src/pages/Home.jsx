@@ -19,8 +19,6 @@ const Home = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showInterestForm, setShowInterestForm] = useState(null);
-  const [interestedItems, setInterestedItems] = useState([]);
-  const [pulseId, setPulseId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [conditionFilter, setConditionFilter] = useState("");
@@ -128,7 +126,6 @@ const Home = () => {
 
       if (analytics)
         logEvent(analytics, "submit_interest", { product_id: product.id });
-      setInterestedItems((prev) => [...prev, product.id]);
       showToast("✅ Thanks! Your interest was submitted.");
     } catch (err) {
       console.error("Submission failed:", err);
@@ -171,16 +168,16 @@ const Home = () => {
               onClick={() => setShowFilters(!showFilters)}
               aria-label="Toggle filters"
               aria-pressed={showFilters}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition-colors font-medium shadow-soft ${
-                hasActiveFilters
-                  ? "bg-brand-sky text-white border-brand-sky"
-                  : "bg-white text-stone-700 border-stone-300 hover:border-brand-sky hover:text-brand-sky"
+              className={`flex h-11 items-center gap-2 px-4 rounded-lg border transition-colors text-sm font-bold ${
+                showFilters || hasActiveFilters
+                  ? "bg-stone-800 text-white border-stone-800"
+                  : "bg-white text-stone-800 border-stone-300 hover:border-stone-800"
               }`}
             >
               <FaFilter className="text-sm" />
               <span className="hidden sm:inline">Filters</span>
               {hasActiveFilters && (
-                <span className="bg-white text-brand-sky rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
+                <span className="bg-white text-stone-900 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold" aria-label="Filters active">
                   !
                 </span>
               )}
@@ -189,14 +186,14 @@ const Home = () => {
             {currentUser ? (
               <button
                 onClick={() => navigate("/admin")}
-                className="hidden sm:flex items-center gap-2 bg-brand-sky hover:bg-brand-mint text-white px-4 py-2.5 rounded-lg transition-colors font-medium shadow-soft"
+                className="hidden sm:flex h-11 items-center gap-2 bg-brand-sky hover:bg-brand-navy text-white px-4 rounded-lg transition-colors text-sm font-bold"
               >
                 Dashboard
               </button>
             ) : (
               <button
                 onClick={() => navigate("/login")}
-                className="hidden sm:flex items-center gap-2 bg-brand-sky hover:bg-brand-mint text-white px-4 py-2.5 rounded-lg transition-colors font-medium shadow-soft"
+                className="hidden sm:flex h-11 items-center gap-2 bg-brand-sky hover:bg-brand-navy text-white px-4 rounded-lg transition-colors text-sm font-bold"
               >
                 <FaPlus className="text-sm" />
                 Sell
@@ -207,13 +204,12 @@ const Home = () => {
       />
 
       {/* Hero Section */}
-      <div className="bg-brand-navy text-white py-14 px-6 text-center relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(#5cc3e8_1px,transparent_1px)] [background-size:20px_20px]"></div>
-        <div className="max-w-3xl mx-auto relative z-10">
-          <h2 className="text-display-lg text-white mb-4">
+      <div>
+        <div className="max-w-7xl mx-auto px-4 pt-8 pb-2 text-left sm:pt-10">
+          <h2 className="text-display text-stone-900 mb-2 sm:text-display-lg">
             Discover Great Deals on <span className="text-brand-sky">SkyMarket</span>
           </h2>
-          <p className="text-body-lg text-stone-300 max-w-xl mx-auto">
+          <p className="m-0 text-body-lg text-stone-600 max-w-xl">
             Your trusted local marketplace for buying and selling premium pre-loved items. Clean, safe, and secure.
           </p>
         </div>
@@ -221,7 +217,7 @@ const Home = () => {
 
       {/* Expandable Filters - Using Reusable Component */}
       {showFilters && (
-        <div className="bg-white border-b border-stone-200 shadow-soft">
+        <div className="bg-stone-50 border-b border-stone-200">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <FilterBar
               statusFilter={statusFilter}
@@ -241,7 +237,7 @@ const Home = () => {
       )}
 
       {/* Products Grid */}
-      <main className="max-w-7xl mx-auto px-4 py-6">
+      <main className="max-w-7xl mx-auto px-4 py-6 text-left">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-body text-stone-600">
             {filteredItems.length}{" "}
@@ -262,27 +258,12 @@ const Home = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-8 sm:gap-x-5">
             {filteredItems.map((product) => (
               <ProductCard
                 key={product.id}
                 product={product}
-                isInterested={interestedItems.includes(product.id)}
-                pulse={pulseId === product.id}
                 interestCount={product.interestCount || 0}
-                onHeartClick={() => {
-                  setPulseId(product.id);
-                  setInterestedItems((prev) =>
-                    prev.includes(product.id)
-                      ? prev.filter((id) => id !== product.id)
-                      : [...prev, product.id]
-                  );
-                  // Delay opening modal to show animation
-                  setTimeout(() => {
-                    setPulseId(null);
-                    setShowInterestForm(product);
-                  }, 800);
-                }}
                 onShowInterest={() => {
                   if (analytics)
                     logEvent(analytics, "open_interest_form", {

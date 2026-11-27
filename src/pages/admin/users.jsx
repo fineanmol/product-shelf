@@ -18,19 +18,20 @@ function AdminUsers() {
   useEffect(() => {
     const fetchUsers = async () => {
       setLoading(true);
-      const db = getDatabase();
-      const snap = await get(ref(db, "users"));
-      if (snap.exists()) {
-        const data = snap.val() || {};
-        const userArray = Object.entries(data).map(([uid, val]) => {
-          return {
-            uid,
-            ...val,
-          };
-        });
-        setUsers(userArray);
+      try {
+        const db = getDatabase();
+        const snap = await get(ref(db, "users"));
+        if (snap.exists()) {
+          const data = snap.val() || {};
+          setUsers(Object.entries(data).map(([uid, val]) => ({ uid, ...val })));
+        }
+      } catch (err) {
+        // Without this the spinner spun forever on any read error.
+        console.error("Failed to load users:", err);
+        showToast("❌ Failed to load users");
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
     fetchUsers();
   }, []);
@@ -107,22 +108,22 @@ function AdminUsers() {
   const getRoleIcon = (role) => {
     const icons = {
       editor: <FaUserCheck className="text-brand-sky" />,
-      superadmin: <FaCrown className="text-red-600" />,
+      superadmin: <FaCrown className="text-brand-danger" />,
     };
-    return icons[role] || <FaUsers className="text-gray-600" />;
+    return icons[role] || <FaUsers className="text-stone-600" />;
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-stone-50">
       <div className="p-6 space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow-sm border p-6">
+        <div className="text-left">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-[28px] font-extrabold text-stone-900">
                 User Management
               </h1>
-              <p className="text-gray-600 mt-1">
+              <p className="text-stone-600 mt-1">
                 Manage user accounts, roles, and permissions.
               </p>
             </div>
@@ -133,12 +134,12 @@ function AdminUsers() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white rounded-lg shadow-sm border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-brand-tint rounded-lg flex items-center justify-center">
                 <FaUsers className="text-brand-sky" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Total Users</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-stone-600">Total Users</p>
+                <p className="text-2xl font-bold text-stone-900">
                   {stats.total}
                 </p>
               </div>
@@ -147,12 +148,12 @@ function AdminUsers() {
 
           <div className="bg-white rounded-lg shadow-sm border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <FaUserCheck className="text-green-600" />
+              <div className="w-10 h-10 bg-brand-success-tint rounded-lg flex items-center justify-center">
+                <FaUserCheck className="text-brand-mint" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Active Users</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-stone-600">Active Users</p>
+                <p className="text-2xl font-bold text-stone-900">
                   {stats.active}
                 </p>
               </div>
@@ -161,12 +162,12 @@ function AdminUsers() {
 
           <div className="bg-white rounded-lg shadow-sm border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                <FaUserTimes className="text-red-600" />
+              <div className="w-10 h-10 bg-brand-danger-tint rounded-lg flex items-center justify-center">
+                <FaUserTimes className="text-brand-danger" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Disabled</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-stone-600">Disabled</p>
+                <p className="text-2xl font-bold text-stone-900">
                   {stats.disabled}
                 </p>
               </div>
@@ -175,12 +176,12 @@ function AdminUsers() {
 
           <div className="bg-white rounded-lg shadow-sm border p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <FaCrown className="text-brand-sunshine" />
+              <div className="w-10 h-10 bg-brand-tint rounded-lg flex items-center justify-center">
+                <FaCrown className="text-brand-warn" />
               </div>
               <div>
-                <p className="text-sm text-gray-600">Admins</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-sm text-stone-600">Admins</p>
+                <p className="text-2xl font-bold text-stone-900">
                   {stats.admins}
                 </p>
               </div>
@@ -191,24 +192,24 @@ function AdminUsers() {
         {/* Users Table */}
         <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
           {/* Table Header */}
-          <div className="bg-gray-50 border-b p-6">
+          <div className="bg-stone-50 border-b p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h3 className="font-semibold text-gray-900">All Users</h3>
-                <p className="text-gray-600 text-sm">
+                <h3 className="text-base font-bold text-stone-900">All Users</h3>
+                <p className="text-stone-600 text-sm">
                   Manage user accounts and permissions
                 </p>
               </div>
 
               {/* Search */}
               <div className="flex items-center bg-white rounded-lg px-4 py-2 border">
-                <FaSearch className="text-gray-400 mr-3" />
+                <FaSearch className="text-stone-400 mr-3" />
                 <input
                   type="text"
                   placeholder="Search users..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-transparent outline-none text-gray-700 placeholder-gray-500 w-48"
+                  className="bg-transparent outline-none text-stone-700 placeholder-stone-500 w-48"
                 />
               </div>
             </div>
@@ -219,42 +220,42 @@ function AdminUsers() {
             {loading ? (
               <div className="flex items-center justify-center py-12">
                 <div className="flex flex-col items-center gap-4">
-                  <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                  <p className="text-gray-600">Loading users...</p>
+                  <div className="w-8 h-8 border-4 border-brand-sky border-t-transparent rounded-full animate-spin"></div>
+                  <p className="text-stone-600">Loading users...</p>
                 </div>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left px-4 py-3 font-semibold text-gray-700">
+                    <tr className="border-b border-stone-200">
+                      <th className="text-left px-4 py-3 font-semibold text-stone-700">
                         #
                       </th>
-                      <th className="text-left px-4 py-3 font-semibold text-gray-700">
+                      <th className="text-left px-4 py-3 font-semibold text-stone-700">
                         User
                       </th>
-                      <th className="text-left px-4 py-3 font-semibold text-gray-700">
+                      <th className="text-left px-4 py-3 font-semibold text-stone-700">
                         Email
                       </th>
-                      <th className="text-left px-4 py-3 font-semibold text-gray-700">
+                      <th className="text-left px-4 py-3 font-semibold text-stone-700">
                         Role
                       </th>
-                      <th className="text-left px-4 py-3 font-semibold text-gray-700">
+                      <th className="text-left px-4 py-3 font-semibold text-stone-700">
                         Status
                       </th>
-                      <th className="text-left px-4 py-3 font-semibold text-gray-700">
+                      <th className="text-left px-4 py-3 font-semibold text-stone-700">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-stone-100">
                     {filteredUsers.map((user, index) => (
                       <tr
                         key={user.uid}
-                        className="hover:bg-gray-50 transition-colors"
+                        className="hover:bg-stone-50 transition-colors"
                       >
-                        <td className="px-4 py-4 text-gray-600 font-medium">
+                        <td className="px-4 py-4 text-stone-600 font-medium">
                           {index + 1}
                         </td>
                         <td className="px-4 py-4">
@@ -267,16 +268,16 @@ function AdminUsers() {
                               key={user.uid}
                             />
                             <div>
-                              <div className="font-medium text-gray-900">
+                              <div className="font-medium text-stone-900">
                                 {user.name || "No name"}
                               </div>
-                              <div className="text-xs text-gray-500">
+                              <div className="text-xs text-stone-500">
                                 {user.uid.slice(0, 8)}...
                               </div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-4 text-gray-700">
+                        <td className="px-4 py-4 text-stone-700">
                           {user.email}
                         </td>
                         <td className="px-4 py-4">
@@ -286,7 +287,7 @@ function AdminUsers() {
                               onChange={(e) =>
                                 handleRoleChange(user.uid, e.target.value)
                               }
-                              className="bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="bg-white border border-stone-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky"
                             >
                               <option value="editor">Editor</option>
                               <option value="superadmin">Superadmin</option>
@@ -298,8 +299,8 @@ function AdminUsers() {
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
                               user.disabled
-                                ? "bg-red-100 text-red-800"
-                                : "bg-green-100 text-green-800"
+                                ? "bg-brand-danger-tint text-brand-danger"
+                                : "bg-brand-success-tint text-brand-mint-text"
                             }`}
                           >
                             {user.disabled ? (
@@ -327,7 +328,7 @@ function AdminUsers() {
                             />
                             <div
                               className={`relative w-10 h-6 rounded-full transition-colors ${
-                                user.disabled ? "bg-red-400" : "bg-green-400"
+                                user.disabled ? "bg-brand-danger" : "bg-brand-mint"
                               }`}
                             >
                               <div
@@ -338,7 +339,7 @@ function AdminUsers() {
                                 }`}
                               ></div>
                             </div>
-                            <span className="ml-3 text-sm text-gray-700">
+                            <span className="ml-3 text-sm text-stone-700">
                               {user.disabled ? "Enable" : "Disable"}
                             </span>
                           </label>

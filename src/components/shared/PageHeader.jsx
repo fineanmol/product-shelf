@@ -53,7 +53,7 @@ const PageHeader = ({
               {/* Home Button */}
               <button
                 onClick={() => navigate("/")}
-                className="flex items-center gap-2 text-gray-600 hover:text-brand-sky transition-colors"
+                className="flex items-center gap-2 text-stone-600 hover:text-brand-sky transition-colors"
               >
                 <FaHome className="text-sm" />
                 <span className="hidden sm:inline">Home</span>
@@ -68,7 +68,7 @@ const PageHeader = ({
                       alt={currentUser.displayName || "User"}
                       size={32}
                     />
-                    <span className="text-gray-600 hidden sm:inline">
+                    <span className="text-stone-600 hidden sm:inline">
                       {currentUser.displayName?.split(" ")[0] || "User"}
                     </span>
                   </div>

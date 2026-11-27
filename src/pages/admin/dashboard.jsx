@@ -106,16 +106,15 @@ const AdminDashboard = () => {
       <div className="min-h-screen bg-stone-50">
         <div className="max-w-4xl mx-auto p-6 space-y-6">
           {/* Welcome Banner */}
-          <div className="bg-brand-navy rounded-2xl shadow-soft p-8 text-white relative overflow-hidden">
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#5cc3e8_1px,transparent_1px)] [background-size:16px_16px]"></div>
+          <div className="bg-stone-800 rounded-xl p-8 text-white text-left relative overflow-hidden">
             <div className="relative z-10 space-y-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-sky/20 text-brand-sky text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-mist text-stone-900 text-xs font-bold uppercase tracking-wider">
                 <FaRocket /> Get Started
               </span>
-              <h1 className="text-title-lg">
+              <h1 className="text-title-lg text-white">
                 {getGreeting()}, {currentUser?.displayName?.split(" ")[0] || "Seller"}!
               </h1>
-              <p className="text-body-lg text-stone-100/80 max-w-xl">
+              <p className="text-body-lg text-stone-300 max-w-xl">
                 Welcome to your SkyMarket management console. Let's list your first item and launch your digital store!
               </p>
             </div>
@@ -283,10 +282,10 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-stone-50">
       <div className="p-6 space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-soft border border-stone-200 p-6">
+        <div className="text-left">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-title-lg text-stone-900">
+              <h1 className="text-[28px] font-extrabold text-stone-900">
                 {getGreeting()},{" "}
                 {currentUser?.displayName?.split(" ")[0] || "Admin"}!
               </h1>

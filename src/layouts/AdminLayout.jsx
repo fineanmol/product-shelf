@@ -8,7 +8,6 @@ import {
   FaGlobe,
   FaSignOutAlt,
   FaUser,
-  FaSearch,
 } from "react-icons/fa";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import NotificationsDropdown from "../components/admin/NotificationsDropdown";
@@ -201,37 +200,30 @@ function AdminLayout() {
       {/* Main Content */}
       <div className="flex flex-col flex-1 overflow-hidden">
         {/* Top Navbar */}
-        <header className="bg-white border-b border-stone-200 shadow-soft z-30">
-          <div className="flex items-center justify-between px-6 py-4">
+        <header className="bg-white border-b border-stone-200 z-30">
+          <div className="flex items-center justify-between px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-4">
               {/* Menu button - works for both mobile and desktop */}
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="p-2 rounded-lg bg-stone-100 hover:bg-stone-200 transition-colors"
+                aria-label="Toggle sidebar"
+                className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-stone-100 transition-colors"
               >
-                <FaBars className="text-stone-600" />
+                <FaBars className="text-stone-700" />
               </button>
 
               <div className="flex items-center gap-4">
                 <Link
                   to="/admin"
-                  className="flex items-center gap-3 text-xl font-bold text-stone-800 hover:text-brand-sky transition-colors"
+                  className="flex items-center gap-3 text-lg font-extrabold text-stone-900 hover:text-brand-sky transition-colors"
                 >
-                  <div className="w-8 h-8 bg-brand-sky rounded-lg flex items-center justify-center">
-                    <span className="text-white font-bold text-sm">A</span>
+                  <div className="w-9 h-9 bg-brand-mist rounded-lg flex items-center justify-center">
+                    <span className="text-stone-900 font-extrabold text-sm">S</span>
                   </div>
-                  Admin Panel
+                  <span>
+                    SkyMarket <span className="font-semibold text-stone-600">Admin</span>
+                  </span>
                 </Link>
-
-                {/* Search Bar */}
-                <div className="hidden md:flex items-center bg-stone-100 rounded-lg px-4 py-2 w-80">
-                  <FaSearch className="text-stone-400 mr-3" />
-                  <input
-                    type="text"
-                    placeholder="Search products, users, feedback..."
-                    className="bg-transparent flex-1 outline-none text-stone-700 placeholder-stone-500"
-                  />
-                </div>
               </div>
             </div>
 
@@ -245,7 +237,7 @@ function AdminLayout() {
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:flex items-center gap-2 bg-brand-sky hover:bg-brand-navy text-white font-medium text-sm px-4 py-2 rounded-lg transition-colors"
+                className="hidden sm:flex h-11 items-center gap-2 border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 font-bold text-sm px-4 rounded-lg transition-colors"
               >
                 <FaGlobe className="text-sm" />
                 <span>Visit Website</span>
@@ -256,11 +248,11 @@ function AdminLayout() {
                 <NotificationsDropdown userRole={userRole} />
               </div>
 
-              {/* User Avatar + Dropdown */}
+              {/* User Avatar + Dropdown: colours pinned to the original palette on purpose (kept unchanged in the redesign) */}
               <div className="relative ml-2">
                 <button
                   onClick={() => setShowMenu(!showMenu)}
-                  className="flex items-center gap-3 bg-white hover:bg-stone-50 px-3 py-2 rounded-lg transition-colors border border-stone-200"
+                  className="flex items-center gap-3 bg-white hover:bg-[#faf9f7] px-3 py-2 rounded-lg transition-colors border border-[#e8e6e1]"
                 >
                   <ProfileImage
                     src={profileData.photoURL}
@@ -269,15 +261,15 @@ function AdminLayout() {
                     size={128}
                   />
                   <div className="hidden sm:block text-left min-w-[120px]">
-                    <div className="font-medium text-stone-800 text-sm truncate">
+                    <div className="font-medium text-[#314855] text-sm truncate">
                       {profileData.name || "Admin"}
                     </div>
-                    <div className="text-caption text-stone-500 truncate">
+                    <div className="text-caption text-[#61707d] truncate">
                       {userRole.isSuperAdmin ? "Super Admin" : "Editor"}
                     </div>
                   </div>
                   <svg
-                    className="w-4 h-4 text-stone-400 flex-shrink-0"
+                    className="w-4 h-4 text-[#a8a49a] flex-shrink-0"
                     fill="currentColor"
                     viewBox="0 0 20 20"
                   >
@@ -290,12 +282,12 @@ function AdminLayout() {
                 </button>
 
                 {showMenu && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white border border-stone-200 rounded-lg shadow-soft-md py-1 z-50">
-                    <div className="px-4 py-2 border-b border-stone-100">
-                      <div className="font-medium text-stone-800 text-sm truncate">
+                  <div className="absolute right-0 mt-2 w-48 bg-white border border-[#e8e6e1] rounded-lg shadow-[0_2px_8px_rgba(49,72,85,0.08)] py-1 z-50">
+                    <div className="px-4 py-2 border-b border-[#f4f2ef]">
+                      <div className="font-medium text-[#314855] text-sm truncate">
                         {profileData.name || currentUser.displayName || currentUser.email}
                       </div>
-                      <div className="text-caption text-stone-500 truncate">
+                      <div className="text-caption text-[#61707d] truncate">
                         {currentUser.email}
                       </div>
                     </div>
@@ -305,18 +297,18 @@ function AdminLayout() {
                         setShowProfileModal(true);
                         setShowMenu(false);
                       }}
-                      className="w-full flex items-center gap-3 px-4 py-2 hover:bg-stone-50 text-left text-sm"
+                      className="w-full flex items-center gap-3 px-4 py-2 hover:bg-[#faf9f7] text-left text-sm"
                     >
-                      <FaUser className="text-stone-500" />
-                      <span className="text-stone-700">Profile</span>
+                      <FaUser className="text-[#61707d]" />
+                      <span className="text-[#4b5f6c]">Profile</span>
                     </button>
 
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-2 hover:bg-stone-50 text-left border-t border-stone-100 text-sm"
+                      className="w-full flex items-center gap-3 px-4 py-2 hover:bg-[#faf9f7] text-left border-t border-[#f4f2ef] text-sm"
                     >
-                      <FaSignOutAlt className="text-brand-coral" />
-                      <span className="text-brand-coral">Sign Out</span>
+                      <FaSignOutAlt className="text-[#e95f5c]" />
+                      <span className="text-[#e95f5c]">Sign Out</span>
                     </button>
                   </div>
                 )}

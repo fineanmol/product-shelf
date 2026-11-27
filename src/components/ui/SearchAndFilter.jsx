@@ -54,7 +54,8 @@ const SearchAndFilter = ({
       {/* Search Bar */}
       <div className="relative">
         <FaSearch 
-          className="absolute left-4 top-1/2 transform -translate-y-1/2 text-lg"
+          className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-base"
+          aria-hidden="true"
           style={{ color: 'var(--text-muted)' }}
         />
         <input
@@ -62,8 +63,8 @@ const SearchAndFilter = ({
           placeholder="Search products..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="glass-input pl-12 pr-4"
-          style={{ fontSize: '16px' }}
+          aria-label="Search products"
+          className="glass-input pl-11 pr-4"
         />
         {searchTerm && (
           <button
@@ -82,7 +83,7 @@ const SearchAndFilter = ({
           variant="secondary"
           size="sm"
           onClick={() => setShowFilters(!showFilters)}
-          className={`${hasActiveFilters ? 'ring-2 ring-blue-500' : ''}`}
+          className={`${hasActiveFilters ? 'ring-2 ring-brand-sky' : ''}`}
         >
           <FaFilter />
           Filters
@@ -113,7 +114,7 @@ const SearchAndFilter = ({
             variant="ghost"
             size="sm"
             onClick={onClearFilters}
-            className="text-red-500"
+            className="text-brand-danger"
           >
             <FaTimes />
             Clear Filters

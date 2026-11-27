@@ -8,10 +8,11 @@ import {
   FaCheckCircle,
   FaShippingFast,
 } from "react-icons/fa";
-import { shareProduct } from "../../utils/shareUtils";
+import { shareProductWithFeedback } from "../../utils/shareUtils";
 import { analytics } from "../../firebase";
 import { logEvent } from "firebase/analytics";
 import emailjs from "emailjs-com";
+import { currencySymbols } from "../../utils/utils";
 
 const ProductInterestModal = ({ product, onClose, onSubmit }) => {
   const [step, setStep] = useState(1);
@@ -222,8 +223,8 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
     : [];
 
   const icons = {
-    shipping: <FaTruck className="text-gray-600 text-xl" />,
-    pickup: <FaStore className="text-gray-600 text-xl" />,
+    shipping: <FaTruck className="text-stone-600 text-xl" />,
+    pickup: <FaStore className="text-stone-600 text-xl" />,
   };
   const descriptions = {
     shipping: "Arrives in 2-3 business days",
@@ -232,7 +233,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
 
   const renderSteps = (
     <div className="relative mb-6 mt-6">
-      <div className="absolute top-4 left-0 w-full h-0.5 bg-gray-200" />
+      <div className="absolute top-4 left-0 w-full h-0.5 bg-stone-200" />
       <div
         className="absolute top-4 left-0 h-0.5 bg-brand-sky transition-all duration-300"
         style={{ width: `${((step - 1) / 2) * 100}%` }}
@@ -244,7 +245,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
             <div key={num} className="flex flex-col items-center">
               <div
                 className={`w-8 h-8 rounded-full text-center text-white font-semibold text-sm flex items-center justify-center mb-2 ${
-                  isActive ? "bg-brand-sky" : "bg-gray-300"
+                  isActive ? "bg-brand-sky" : "bg-stone-300"
                 }`}
               >
                 {num}
@@ -260,7 +261,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
   const closeIcon = (
     <button
       aria-label="Close"
-      className="absolute top-2 right-2 text-gray-400 hover:text-gray-600 text-2xl font-bold focus:outline-none"
+      className="absolute top-2 right-2 text-stone-400 hover:text-stone-600 text-2xl font-bold focus:outline-none"
       onClick={onClose}
     >
       &times;
@@ -295,24 +296,20 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                   {product.title}
                 </h3>
                 <div className="flex gap-2 mt-1">
-                  <span className="bg-green-100 text-green-800 text-xs px-2 py-0.5 rounded-full capitalize">
+                  <span className="bg-[#e2f0ea] text-brand-mint-text text-xs px-2 py-0.5 rounded-full capitalize">
                     {product.status || "Available"}
                   </span>
                   {/* Example: Condition or "New" */}
                   {(product.age || product.condition) && (
-                    <span className="bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full capitalize">
+                    <span className="bg-brand-tint text-brand-sky text-xs px-2 py-0.5 rounded-full capitalize">
                       {product.age || product.condition}
                     </span>
                   )}
                 </div>
-                <div
-                  className="flex items-center gap-1 text-gray-500 text-xs mt-1 cursor-pointer hover:text-gray-600"
-                  onClick={async () => {
-                    const result = await shareProduct(product);
-                    if (result.success && result.message) {
-                      showToast(result.message);
-                    }
-                  }}
+                <button
+                  type="button"
+                  className="flex items-center gap-1 text-stone-600 text-xs mt-1 min-h-[32px] hover:text-stone-800"
+                  onClick={() => shareProductWithFeedback(product)}
                 >
                   <svg
                     className="w-3 h-3"
@@ -322,26 +319,27 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                     <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z" />
                   </svg>
                   <span>Share Product</span>
-                </div>
+                </button>
               </div>
             </div>
             <p className="text-base font-semibold">
-              €{product.price?.toLocaleString() || "N/A"}
+              {currencySymbols[product.currency] || "€"}{product.price?.toLocaleString() || "N/A"}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-4">
             {deliveryOptions.map((option) => {
-              const key = option.toLowerCase();
+              // "Pick Up" is stored with a space; the icon/description keys have none.
+              const key = option.toLowerCase().replace(/\s+/g, "");
               return (
                 <label
                   key={option}
                   className={`border rounded-2xl p-4 cursor-pointer flex flex-col items-start gap-2 transition-colors ${
                     deliveryPref === option
-                      ? "border-blue-600 bg-blue-50"
+                      ? "border-brand-sky bg-brand-tint"
                       : errors.delivery
-                      ? "border-red-500 bg-red-50 hover:border-red-600"
-                      : "border-gray-200 hover:border-gray-300"
+                      ? "border-brand-coral bg-[#f6e3e1] hover:border-brand-coral"
+                      : "border-stone-200 hover:border-stone-300"
                   }`}
                 >
                   <input
@@ -358,7 +356,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                       {option}
                     </span>
                   </div>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-stone-500">
                     {descriptions[key] || ""}
                   </span>
                 </label>
@@ -369,7 +367,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
           {errors.delivery && (
             <div className="mb-4">
               <p
-                className="text-red-500 text-sm text-center"
+                className="text-brand-coral text-sm text-center"
                 aria-live="polite"
               >
                 {errors.delivery}
@@ -415,8 +413,8 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                 onBlur={handleBlur}
                 className={`w-full p-2 border rounded focus:outline-none text-left transition-colors ${
                   errors.name
-                    ? "border-red-500 bg-red-50 focus:ring-1 focus:ring-red-300"
-                    : "border-gray-300 focus:ring-1 focus:ring-blue-300"
+                    ? "border-brand-coral bg-[#f6e3e1] focus:ring-1 focus:ring-brand-coral/40"
+                    : "border-stone-300 focus:ring-1 focus:ring-brand-mist"
                 }`}
                 placeholder="Enter your full name"
                 required
@@ -428,7 +426,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                 {touched.name && errors.name && (
                   <p
                     id="name-error"
-                    className="text-red-500 text-xs mt-1"
+                    className="text-brand-coral text-xs mt-1"
                     aria-live="polite"
                   >
                     {errors.name}
@@ -449,8 +447,8 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                 onBlur={handleBlur}
                 className={`w-full p-2 border rounded focus:outline-none text-left transition-colors ${
                   errors.email
-                    ? "border-red-500 bg-red-50 focus:ring-1 focus:ring-red-300"
-                    : "border-gray-300 focus:ring-1 focus:ring-blue-300"
+                    ? "border-brand-coral bg-[#f6e3e1] focus:ring-1 focus:ring-brand-coral/40"
+                    : "border-stone-300 focus:ring-1 focus:ring-brand-mist"
                 }`}
                 placeholder="you@email.com"
                 required
@@ -462,7 +460,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                 {touched.email && errors.email && (
                   <p
                     id="email-error"
-                    className="text-red-500 text-xs mt-1"
+                    className="text-brand-coral text-xs mt-1"
                     aria-live="polite"
                   >
                     {errors.email}
@@ -482,8 +480,8 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                 onBlur={handleBlur}
                 className={`w-full p-2 border rounded focus:outline-none text-left transition-colors ${
                   errors.phone
-                    ? "border-red-500 bg-red-50 focus:ring-1 focus:ring-red-300"
-                    : "border-gray-300 focus:ring-1 focus:ring-blue-300"
+                    ? "border-brand-coral bg-[#f6e3e1] focus:ring-1 focus:ring-brand-coral/40"
+                    : "border-stone-300 focus:ring-1 focus:ring-brand-mist"
                 }`}
                 placeholder="Enter your phone number"
                 required
@@ -494,7 +492,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                 {touched.phone && errors.phone && (
                   <p
                     id="phone-error"
-                    className="text-red-500 text-xs mt-1"
+                    className="text-brand-coral text-xs mt-1"
                     aria-live="polite"
                   >
                     {errors.phone}
@@ -511,7 +509,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
                 name="message"
                 value={formData.message}
                 onChange={handleChange}
-                className="w-full p-2 border rounded focus:outline-none focus:ring-1 focus:ring-blue-300 text-left"
+                className="w-full p-2 border rounded focus:outline-none focus:ring-1 focus:ring-brand-mist text-left"
                 placeholder="Any specific questions or requests?"
               />
             </div>
@@ -520,7 +518,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
           <div className="mt-6 flex flex-col sm:flex-row gap-2">
             <button
               onClick={handleBack}
-              className="bg-gray-200 text-gray-700 px-5 py-2 rounded hover:bg-gray-300 transition-colors focus:outline-none w-full sm:w-1/2"
+              className="bg-stone-200 text-stone-700 px-5 py-2 rounded hover:bg-stone-300 transition-colors focus:outline-none w-full sm:w-1/2"
               type="button"
               disabled={loading}
             >
@@ -528,9 +526,9 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
             </button>
             <button
               onClick={handleFinalSubmit}
-              className={`px-5 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors w-full sm:w-1/2 ${
+              className={`px-5 py-2 rounded focus:outline-none focus:ring-2 focus:ring-brand-mist transition-colors w-full sm:w-1/2 ${
                 loading || Object.keys(errors).length > 0
-                  ? "bg-gray-300 text-gray-400 cursor-not-allowed"
+                  ? "bg-stone-300 text-stone-400 cursor-not-allowed"
                   : "bg-brand-sky text-white hover:bg-brand-navy"
               }`}
               disabled={loading || Object.keys(errors).length > 0}
@@ -539,7 +537,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
             >
               {loading ? (
                 <span
-                  className="inline-block w-5 h-5 border-2 border-t-2 border-t-blue-500 border-gray-200 rounded-full animate-spin"
+                  className="inline-block w-5 h-5 border-2 border-t-2 border-t-brand-sky border-stone-200 rounded-full animate-spin"
                   aria-label="Loading"
                 ></span>
               ) : (
@@ -559,18 +557,18 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
         >
           {success && (
             <div className="text-center py-8 animate-bounceIn">
-              <FaCheckCircle className="text-green-500 text-5xl mx-auto mb-3 animate-pulse" />
-              <h2 className="text-2xl font-bold text-green-600 mb-4">
+              <FaCheckCircle className="text-brand-mint text-5xl mx-auto mb-3 animate-pulse" />
+              <h2 className="text-2xl font-bold text-brand-mint-text mb-4">
                 Thank You!
               </h2>
-              <p className="text-gray-700 mb-2">
+              <p className="text-stone-700 mb-2">
                 We have received your interest in:
               </p>
               <p className="font-medium text-lg">{product.title}</p>
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-stone-500 mt-2">
                 We'll reach out to you soon via email or phone.
               </p>
-              <div className="w-full h-2 bg-gray-200 rounded mt-6 mb-2 overflow-hidden">
+              <div className="w-full h-2 bg-stone-200 rounded mt-6 mb-2 overflow-hidden">
                 <div
                   className="h-2 bg-brand-sky transition-all duration-100 linear"
                   style={{ width: `${progress}%` }}
@@ -578,7 +576,7 @@ const ProductInterestModal = ({ product, onClose, onSubmit }) => {
               </div>
               <button
                 onClick={onClose}
-                className="mt-2 bg-gray-100 text-gray-700 px-4 py-2 rounded hover:bg-gray-200 transition-colors focus:outline-none"
+                className="mt-2 bg-stone-100 text-stone-700 px-4 py-2 rounded hover:bg-stone-200 transition-colors focus:outline-none"
               >
                 Close Now
               </button>

@@ -4,7 +4,7 @@ import { currencySymbols } from "../../utils/utils";
 
 const ProductPreview = ({ formData, onClose }) => {
   return (
-    <div className="border mt-6 rounded-lg shadow-md p-4 bg-gray-50">
+    <div className="border mt-6 rounded-lg shadow-md p-4 bg-stone-50">
       <h3 className="text-xl font-semibold mb-2">Preview</h3>
       {formData.image && (
         <img
@@ -14,7 +14,7 @@ const ProductPreview = ({ formData, onClose }) => {
         />
       )}
       <h4 className="text-lg font-bold">{formData.title}</h4>
-      <p className="text-sm text-gray-700">{formData.description}</p>
+      <p className="text-sm text-stone-700">{formData.description}</p>
 
       <div className="text-sm mt-2 space-y-1">
         <p>
@@ -49,7 +49,7 @@ const ProductPreview = ({ formData, onClose }) => {
               href={formData.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 underline"
+              className="text-brand-sky underline"
             >
               {formData.url}
             </a>
@@ -59,7 +59,7 @@ const ProductPreview = ({ formData, onClose }) => {
 
       <button
         onClick={onClose}
-        className="mt-4 bg-gray-300 text-black px-4 py-1 rounded hover:bg-gray-400"
+        className="mt-4 bg-stone-300 text-black px-4 py-1 rounded hover:bg-stone-400"
       >
         Close Preview
       </button>

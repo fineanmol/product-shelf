@@ -41,13 +41,13 @@ const DashboardProducts = () => {
   }, [allProducts, userRole]);
 
   if (!products.length) {
-    return <p className="text-gray-500">No products found.</p>;
+    return <p className="text-stone-500">No products found.</p>;
   }
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full table-auto text-sm text-left">
-        <thead className="bg-gray-100 text-gray-700 uppercase text-xs">
+        <thead className="bg-stone-100 text-stone-700 uppercase text-xs">
           <tr>
             <th className="px-4 py-2">Image</th>
             <th className="px-4 py-2">Product</th>
@@ -57,9 +57,9 @@ const DashboardProducts = () => {
             <th className="px-4 py-2 text-right">Actions</th>
           </tr>
         </thead>
-        <tbody className="divide-y text-gray-700">
+        <tbody className="divide-y text-stone-700">
           {products.map((product) => (
-            <tr key={product.id} className="hover:bg-gray-50 transition">
+            <tr key={product.id} className="hover:bg-stone-50 transition">
               <td className="px-4 py-2">
                 {product.image ? (
                   <img
@@ -68,7 +68,7 @@ const DashboardProducts = () => {
                     className="w-12 h-12 object-cover rounded shadow"
                   />
                 ) : (
-                  <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center text-gray-500">
+                  <div className="w-12 h-12 bg-stone-200 rounded flex items-center justify-center text-stone-500">
                     N/A
                   </div>
                 )}
@@ -89,15 +89,15 @@ const DashboardProducts = () => {
                 <span
                   className={
                     product.status === "available"
-                      ? "inline-block px-2 py-1 text-xs rounded bg-green-100 text-green-600"
-                      : "inline-block px-2 py-1 text-xs rounded bg-red-100 text-red-600"
+                      ? "inline-block px-2 py-1 text-xs rounded bg-brand-success-tint text-brand-mint"
+                      : "inline-block px-2 py-1 text-xs rounded bg-brand-danger-tint text-brand-danger"
                   }
                 >
                   {product.status || "Unknown"}
                 </span>
               </td>
 
-              <td className="px-4 py-2 text-gray-500">
+              <td className="px-4 py-2 text-stone-500">
                 {product.timestamp
                   ? new Date(product.timestamp).toLocaleDateString()
                   : "--"}
@@ -106,7 +106,7 @@ const DashboardProducts = () => {
               <td className="px-4 py-2 text-right">
                 <Link
                   to={`/admin/products/edit/${product.id}`}
-                  className="text-blue-600 hover:underline text-sm"
+                  className="text-brand-sky hover:underline text-sm"
                 >
                   Edit
                 </Link>
@@ -120,7 +120,7 @@ const DashboardProducts = () => {
       <div className="text-right mt-3">
         <Link
           to="/admin/products"
-          className="inline-block text-blue-600 hover:underline text-sm font-medium"
+          className="inline-block text-brand-sky hover:underline text-sm font-medium"
         >
           View All Products
         </Link>

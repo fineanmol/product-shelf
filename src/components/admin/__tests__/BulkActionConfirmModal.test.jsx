@@ -46,7 +46,7 @@ describe("BulkActionConfirmModal", () => {
 
     // Confirm button validation
     const confirmBtn = screen.getByRole("button", { name: /Delete/i });
-    expect(confirmBtn).toHaveClass("bg-red-500");
+    expect(confirmBtn).toHaveClass("bg-brand-danger");
   });
 
   it("should render correct singular details for non-destructive actions (e.g., Show)", () => {
@@ -64,7 +64,7 @@ describe("BulkActionConfirmModal", () => {
     ).toBeInTheDocument();
 
     const confirmBtn = screen.getByRole("button", { name: /Show/i });
-    expect(confirmBtn).toHaveClass("bg-blue-500");
+    expect(confirmBtn).toHaveClass("bg-brand-sky");
   });
 
   it("should trigger onConfirm when the confirmation button is clicked", () => {

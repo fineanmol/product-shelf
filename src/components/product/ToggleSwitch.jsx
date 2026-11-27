@@ -1,18 +1,18 @@
 // src/components/forms/ToggleSwitch.jsx
 import React from "react";
 
-const ToggleSwitch = ({ label, checked, onChange, disabled = false }) => {
-  // Determine label dynamically
-  const statusLabel =
-    label === "Status"
+const ToggleSwitch = ({ label, checked, onChange, disabled = false, valueLabel }) => {
+  // Determine label dynamically; valueLabel overrides it (e.g. "Sold").
+  const statusLabel = valueLabel ??
+    (label === "Status"
       ? checked
         ? "Available"
         : "Reserved"
       : checked
       ? "Visible"
-      : "Hidden";
+      : "Hidden");
 
-  const statusColor = checked ? "bg-brand-mint text-brand-navy" : "bg-brand-coral text-white";
+  const statusColor = checked && !valueLabel ? "bg-brand-mint text-white" : "bg-stone-200 text-stone-800";
   
   return (
     <label

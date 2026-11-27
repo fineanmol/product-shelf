@@ -7,33 +7,19 @@ import { getProduct, incrementInterestCount } from "../services/productsService"
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import ProductInterestModal from "../components/product/ProductInterestModal";
 import PageHeader from "../components/shared/PageHeader";
-import { shareProduct } from "../utils/shareUtils";
-import { showToast } from "../utils/showToast";
+import { shareProductWithFeedback } from "../utils/shareUtils";
 import {
   FaHome,
   FaChevronRight,
   FaTruck,
   FaStore,
-  FaCheckCircle,
-  FaHeart,
-  FaShieldAlt,
   FaShareAlt,
-  FaPhone,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaFacebook,
-  FaTwitter,
-  FaInstagram,
-  FaLinkedin,
-  FaUsers,
-  FaAward,
-  FaHeadset,
-  FaRocket,
   FaGlobe,
   FaWhatsapp,
 } from "react-icons/fa";
+import { isProductSold } from "../utils/soldState";
 import { logEvent } from "firebase/analytics";
-import { currencySymbols } from "../utils/utils";
+import { currencySymbols, sourceLabel } from "../utils/utils";
 import AnimatedButton from "../components/ui/AnimatedButton";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 
@@ -44,9 +30,6 @@ const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showInterestForm, setShowInterestForm] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(false);
-  const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState("description");
   const [currentUser, setCurrentUser] = useState(null);
   const [sellerPhone, setSellerPhone] = useState(null);
 
@@ -96,15 +79,7 @@ const ProductDetails = () => {
       logEvent(analytics, "share_product", { product_id: product?.id });
     }
 
-    const result = await shareProduct(product);
-
-    if (result.success) {
-      if (result.message) {
-        showToast(result.message);
-      }
-    } else {
-      showToast("❌ Could not share product. Please try again.");
-    }
+    await shareProductWithFeedback(product);
   };
 
   const calculateSavings = () => {
@@ -168,8 +143,21 @@ const ProductDetails = () => {
 
   if (!product) return null;
 
+  const isSold = isProductSold(product);
+  const hasDiscount = calculateSavings() > 0 && product.original_price > product.price;
+  const hasSourceLink = product.url && /^https?:\/\//i.test(product.url);
+  const status = isSold
+    ? { label: "Sold Out", className: "bg-brand-navy text-white" }
+    : product.status === "reserved"
+    ? { label: "Reserved", className: "bg-brand-sunshine text-stone-900" }
+    : { label: "Available", className: "bg-[#e2f0ea] text-brand-mint-text" };
+  const deliveryDetail = (option) =>
+    option.toLowerCase() === "shipping"
+      ? { title: "Shipping", text: "Arrives in 2-3 business days" }
+      : { title: "Pick Up", text: "Pickup from Berlin, 10317" };
+
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="min-h-screen bg-white text-left">
       {/* Header */}
       <PageHeader
         siteName="SkyMarket"
@@ -180,7 +168,7 @@ const ProductDetails = () => {
           <button
             onClick={() => navigate("/")}
             aria-label="Back to Home"
-            className="flex items-center gap-2 bg-white border-2 border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white px-4 py-2.5 rounded-lg transition-colors font-medium shadow-sm"
+            className="flex h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 text-sm font-bold text-stone-800 transition-colors hover:bg-stone-50"
           >
             <FaHome className="text-sm" />
             <span className="hidden sm:inline">Back to Home</span>
@@ -188,564 +176,168 @@ const ProductDetails = () => {
         }
       />
 
-      {/* Breadcrumb */}
-      <div className="max-w-7xl mx-auto px-4 py-4">
-        <div className="flex items-center gap-2 text-caption text-stone-500">
-          <Link
-            to="/"
-            className="hover:text-brand-sky transition-colors flex items-center gap-1"
-          >
-            <FaHome />
-            Home
-          </Link>
-          <FaChevronRight className="text-xs" />
-          <Link to="/" className="hover:text-brand-sky transition-colors">
-            Products
-          </Link>
-          <FaChevronRight className="text-xs" />
-          <span className="text-brand-navy font-medium truncate max-w-xs">
-            {product.title}
-          </span>
-        </div>
-      </div>
+      <main className="mx-auto max-w-6xl px-4 pb-14">
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 py-4 text-caption text-stone-600">
+          <Link to="/" className="hover:text-brand-sky">Home</Link>
+          <FaChevronRight className="text-[10px]" aria-hidden="true" />
+          <span className="max-w-xs truncate font-semibold text-stone-900">{product.title}</span>
+        </nav>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Product Images */}
-          <div className="space-y-4">
-            <div className="bg-white border border-stone-200 rounded-xl shadow-soft p-6">
-              <div className="aspect-square bg-stone-50 rounded-xl overflow-hidden mb-4 relative group">
-                <img
-                  src={product.image || null}
-                  alt={product.title}
-                  className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
-                />
-
-                {/* Image overlay with actions */}
-                <div className="absolute top-4 right-4 flex gap-2">
-                  <button
-                    onClick={() => setIsWishlisted(!isWishlisted)}
-                    aria-label={
-                      isWishlisted ? "Remove from wishlist" : "Add to wishlist"
-                    }
-                    aria-pressed={isWishlisted}
-                    className={`p-3 rounded-full shadow-soft transition-all ${
-                      isWishlisted
-                        ? "bg-brand-coral text-white"
-                        : "bg-white/80 text-stone-700 hover:bg-white"
-                    }`}
-                  >
-                    <FaHeart />
-                  </button>
-                  <button
-                    onClick={handleShare}
-                    aria-label="Share this product"
-                    className="p-3 rounded-full bg-white/80 text-stone-700 hover:bg-white shadow-soft transition-all"
-                  >
-                    <FaShareAlt />
-                  </button>
-                </div>
-
-                {/* Discount badge */}
-                {calculateDiscount() > 0 && (
-                  <div className="absolute top-4 left-4">
-                    <span className="bg-brand-coral text-white px-3 py-1 rounded-full text-caption font-bold">
-                      -{calculateDiscount()}% OFF
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Trust indicators */}
-            <div className="bg-white border border-stone-200 rounded-xl shadow-soft p-6">
-              <h2 className="text-title text-brand-navy mb-4">
-                Why Choose Us?
-              </h2>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-brand-mint/20 rounded-lg flex items-center justify-center">
-                    <FaShieldAlt className="text-brand-mint" />
-                  </div>
-                  <div>
-                    <p className="text-body font-medium text-brand-navy">
-                      Secure Payment
-                    </p>
-                    <p className="text-caption text-stone-500">
-                      100% Protected
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-brand-sky/20 rounded-lg flex items-center justify-center">
-                    <FaTruck className="text-brand-sky" />
-                  </div>
-                  <div>
-                    <p className="text-body font-medium text-brand-navy">
-                      Fast Delivery
-                    </p>
-                    <p className="text-caption text-stone-500">
-                      2-3 Business Days
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-stone-200 rounded-lg flex items-center justify-center">
-                    <FaHeadset className="text-stone-600" />
-                  </div>
-                  <div>
-                    <p className="text-body font-medium text-brand-navy">
-                      24/7 Support
-                    </p>
-                    <p className="text-caption text-stone-500">Always Here</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-brand-sunshine/20 rounded-lg flex items-center justify-center">
-                    <FaAward className="text-brand-navy" />
-                  </div>
-                  <div>
-                    <p className="text-body font-medium text-brand-navy">
-                      Quality Assured
-                    </p>
-                    <p className="text-caption text-stone-500">
-                      Verified Products
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
+          {/* Image */}
+          <div className="relative aspect-square overflow-hidden rounded-lg bg-stone-100">
+            {product.image ? (
+              <img src={product.image} alt={product.title} className="h-full w-full object-contain" />
+            ) : (
+              <img src="/placeholder.png" alt="" className="h-full w-full object-contain" />
+            )}
+            {hasDiscount && (
+              <span className="absolute left-3 top-3 rounded bg-white px-2.5 py-1 text-sm font-extrabold text-brand-coral">
+                -{calculateDiscount()}% OFF
+              </span>
+            )}
+            <button
+              onClick={handleShare}
+              aria-label="Share this product"
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-stone-800 shadow-soft hover:bg-stone-50"
+            >
+              <FaShareAlt />
+            </button>
           </div>
 
-          {/* Product Info */}
-          <div className="space-y-6">
-            <div className="bg-white border border-stone-200 rounded-xl shadow-soft p-8">
-              {/* Product title and rating */}
-              <div className="mb-6">
-                {product.sold_out && (
-                  <div className="mb-3">
-                    <span className="inline-block bg-brand-coral text-white text-body font-bold px-4 py-2 rounded-full">
-                      SOLD OUT
+          {/* Info */}
+          <section className="flex flex-col gap-5">
+            <div className="flex flex-wrap gap-2 text-xs font-bold">
+              <span className={`rounded px-2.5 py-1 uppercase tracking-wider ${status.className}`}>{status.label}</span>
+              <span className="rounded bg-stone-100 px-2.5 py-1 text-stone-800">{product.condition || product.age || "New"}</span>
+              {product.source && <span className="rounded bg-stone-100 px-2.5 py-1 text-stone-800">From {sourceLabel(product.source)}</span>}
+            </div>
+
+            <h1 className="text-display font-extrabold text-stone-900">{product.title}</h1>
+
+            <div className="border-y border-stone-200 py-4">
+              <p className="flex flex-wrap items-baseline gap-3">
+                <span className="text-display font-extrabold text-stone-900">
+                  {formatPrice(product.price, product.currency)}
+                </span>
+                {hasDiscount && (
+                  <>
+                    <span className="text-title text-stone-500 line-through">
+                      {formatPrice(product.original_price, product.currency)}
                     </span>
-                  </div>
+                    <span className="text-title font-extrabold text-brand-coral">{calculateDiscount()}% OFF</span>
+                  </>
                 )}
-
-                <h1 className="text-display text-brand-navy mb-3">
-                  {product.title}
-                </h1>
-
-                {/* Status badges */}
-                <div className="flex flex-wrap gap-2 mb-6">
-                  <span
-                    className={`px-3 py-1 rounded-full text-caption font-semibold flex items-center gap-1 ${
-                      product.status === "available"
-                        ? "bg-brand-mint/20 text-brand-navy"
-                        : "bg-brand-sunshine/30 text-brand-navy"
-                    }`}
-                  >
-                    <FaCheckCircle className="text-xs" />
-                    {product.status === "available" ? "In Stock" : "Reserved"}
-                  </span>
-
-                  <span className="bg-brand-sky/20 text-brand-navy px-3 py-1 rounded-full text-caption font-semibold">
-                    {product.condition || product.age || "New"}
-                  </span>
-
-                  {product.source && (
-                    <span className="bg-stone-200 text-stone-700 px-3 py-1 rounded-full text-caption font-semibold">
-                      From {product.source}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Pricing */}
-              <div className="mb-8 p-6 rounded-xl bg-stone-50">
-                <div className="flex items-baseline gap-4 mb-2">
-                  <span className="text-display text-brand-navy">
-                    {formatPrice(product.price, product.currency)}
-                  </span>
-                  {product.original_price &&
-                    product.original_price > product.price && (
-                      <span className="text-title-lg line-through text-stone-500">
-                        {formatPrice(product.original_price, product.currency)}
-                      </span>
-                    )}
-                </div>
-
-                {calculateSavings() > 0 && (
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-body font-semibold text-brand-mint">
-                      You save{" "}
-                      {formatPrice(calculateSavings(), product.currency)}
-                    </span>
-                    <span className="bg-brand-coral text-white px-2 py-1 rounded text-caption font-bold">
-                      {calculateDiscount()}% OFF
-                    </span>
-                  </div>
-                )}
-
-                <p className="text-caption text-stone-500">
-                  Inclusive of all taxes • Free shipping on orders over €50
+              </p>
+              {hasDiscount && (
+                <p className="mt-1 text-body font-bold text-brand-mint-text">
+                  You save {formatPrice(calculateSavings(), product.currency)}
                 </p>
-              </div>
+              )}
+            </div>
 
-              {/* Quantity and Actions */}
-              <div className="space-y-4 mb-8">
-                <div className="flex items-center gap-4">
-                  <label className="text-body font-medium text-stone-700">
-                    Quantity:
-                  </label>
-                  <div className="flex items-center border border-stone-200 rounded-lg">
-                    <button
-                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      aria-label="Decrease quantity"
-                      className="px-3 py-2 hover:bg-stone-100 transition-colors"
-                    >
-                      -
-                    </button>
-                    <span className="px-4 py-2 border-x border-stone-200 text-stone-700">
-                      {quantity}
-                    </span>
-                    <button
-                      onClick={() => setQuantity(quantity + 1)}
-                      aria-label="Increase quantity"
-                      className="px-3 py-2 hover:bg-stone-100 transition-colors"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <AnimatedButton
-                      variant="primary"
-                      size="lg"
-                      onClick={() => setShowInterestForm(true)}
-                      disabled={product.sold_out}
-                      className="w-full"
-                    >
-                      {product.sold_out ? "Sold Out" : "I'm Interested"}
-                    </AnimatedButton>
-
-                    {product.url && (
-                      <AnimatedButton
-                        variant="secondary"
-                        size="lg"
-                        onClick={() => window.open(product.url, "_blank")}
-                        className="w-full"
-                      >
-                        <FaGlobe className="mr-2" />
-                        View Original
-                      </AnimatedButton>
-                    )}
-                  </div>
-
-                  {sellerPhone && !product.sold_out && (
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => !isSold && setShowInterestForm(true)}
+                disabled={isSold}
+                className={`h-[52px] rounded-lg text-base font-extrabold transition-colors ${
+                  isSold ? "cursor-not-allowed bg-stone-100 text-stone-600" : "bg-brand-sky text-white hover:bg-brand-navy"
+                }`}
+              >
+                {isSold ? "Sold Out" : "I'm Interested"}
+              </button>
+              {((sellerPhone && !isSold) || hasSourceLink) && (
+                <div className="flex flex-wrap gap-3">
+                  {sellerPhone && !isSold && (
                     <a
                       href={`https://wa.me/${sellerPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
                         `Hi, I'm interested in your product "${product.title}" listed on SkyMarket!`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba5a] text-white font-semibold py-3 px-4 rounded-xl transition-all shadow-soft hover:shadow-soft-md text-center text-body-lg"
+                      className="flex h-12 flex-1 basis-48 items-center justify-center gap-2 rounded-lg bg-[#25D366] font-extrabold text-[#08311B] hover:bg-[#20ba5a]"
                     >
-                      <FaWhatsapp className="text-xl" />
-                      <span>Chat on WhatsApp</span>
+                      <FaWhatsapp className="text-xl" aria-hidden="true" />
+                      Chat on WhatsApp
                     </a>
                   )}
-                </div>
-              </div>
-
-              {/* Delivery Options */}
-              {product.delivery_options && (
-                <div className="mb-8">
-                  <h2 className="text-title text-brand-navy mb-4">
-                    Delivery Options
-                  </h2>
-                  <div className="space-y-3">
-                    {product.delivery_options.map((option, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center gap-4 p-4 rounded-xl border border-stone-200 bg-stone-50"
-                      >
-                        <div className="w-10 h-10 bg-brand-sky/20 rounded-lg flex items-center justify-center">
-                          {getDeliveryIcon(option)}
-                        </div>
-                        <div className="flex-1">
-                          <div className="text-body font-medium text-brand-navy">
-                            {option}
-                          </div>
-                          <div className="text-caption text-stone-700">
-                            {option.toLowerCase() === "shipping"
-                              ? "Free delivery in 2-3 business days"
-                              : "Available for pickup in Berlin"}
-                          </div>
-                        </div>
-                        <div className="text-caption font-semibold text-brand-mint-text">
-                          {option.toLowerCase() === "shipping"
-                            ? "Free"
-                            : "Available"}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  {hasSourceLink && (
+                    <a
+                      href={product.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex h-12 flex-1 basis-48 items-center justify-center gap-2 rounded-lg border border-stone-800 font-bold text-stone-800 hover:bg-stone-50"
+                    >
+                      <FaGlobe aria-hidden="true" />
+                      View Original
+                    </a>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* Product Details Tabs */}
-            <div className="bg-white border border-stone-200 rounded-xl shadow-soft overflow-hidden">
-              <div className="flex border-b border-stone-200">
-                {["description", "specifications", "reviews"].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`flex-1 px-6 py-4 text-body font-medium capitalize transition-colors ${
-                      activeTab === tab
-                        ? "border-b-2 border-brand-sky text-brand-sky-text"
-                        : "text-stone-500 hover:text-stone-700"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-
-              <div className="p-6">
-                {activeTab === "description" && (
-                  <div className="prose max-w-none">
-                    <p className="text-body text-stone-700 leading-relaxed">
-                      {product.description ||
-                        "No description available for this product."}
-                    </p>
-                  </div>
-                )}
-
-                {activeTab === "specifications" && (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {product.source && (
-                        <div className="flex justify-between py-2 border-b border-stone-200">
-                          <span className="text-body text-stone-500">
-                            Source
-                          </span>
-                          <span className="text-body font-medium text-brand-navy">
-                            {product.source}
-                          </span>
+            {product.delivery_options?.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <h2 className="text-xs font-extrabold uppercase tracking-widest text-stone-600">Delivery Options</h2>
+                <div className="flex flex-wrap gap-3">
+                  {product.delivery_options.map((option) => {
+                    const d = deliveryDetail(option);
+                    return (
+                      <div key={option} className="flex flex-1 basis-48 items-center gap-3 rounded-lg border border-stone-200 p-3.5">
+                        <span className="text-xl" aria-hidden="true">{getDeliveryIcon(option)}</span>
+                        <div>
+                          <div className="font-bold text-stone-900">{d.title}</div>
+                          <div className="text-caption text-stone-600">{d.text}</div>
                         </div>
-                      )}
-                      {product.available_from && (
-                        <div className="flex justify-between py-2 border-b border-stone-200">
-                          <span className="text-body text-stone-500">
-                            Available From
-                          </span>
-                          <span className="text-body font-medium text-brand-navy">
-                            {product.available_from}
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex justify-between py-2 border-b border-stone-200">
-                        <span className="text-body text-stone-500">
-                          Currency
-                        </span>
-                        <span className="text-body font-medium text-brand-navy">
-                          {product.currency || "EUR"}
-                        </span>
                       </div>
-                      {product.timestamp && (
-                        <div className="flex justify-between py-2">
-                          <span className="text-body text-stone-500">
-                            Listed On
-                          </span>
-                          <span className="text-body font-medium text-brand-navy">
-                            {new Date(product.timestamp).toLocaleDateString()}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "reviews" && (
-                  <div className="text-center py-8 text-stone-500">
-                    <FaUsers className="text-4xl mb-4 mx-auto" />
-                    <p className="text-body">
-                      Customer reviews will appear here once available.
-                    </p>
-                  </div>
-                )}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          </div>
+            )}
+          </section>
         </div>
+
+        {/* Description + specifications */}
+        <section className="mt-10 grid grid-cols-1 gap-10 border-t border-stone-200 pt-8 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <h2 className="mb-2 text-title font-extrabold text-stone-900">Description</h2>
+            <p className="whitespace-pre-line text-body leading-relaxed text-stone-700">
+              {product.description || "No description available for this product."}
+            </p>
+          </div>
+          <div>
+            <h2 className="mb-2 text-title font-extrabold text-stone-900">Specifications</h2>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-body">
+              {product.source && (
+                <>
+                  <dt className="text-stone-600">Source</dt>
+                  <dd className="break-words font-semibold text-stone-900">{sourceLabel(product.source)}</dd>
+                </>
+              )}
+              {product.available_from && (
+                <>
+                  <dt className="text-stone-600">Available From</dt>
+                  <dd className="font-semibold text-stone-900">{product.available_from}</dd>
+                </>
+              )}
+              <dt className="text-stone-600">Currency</dt>
+              <dd className="font-semibold text-stone-900">{product.currency || "EUR"}</dd>
+              {product.timestamp && (
+                <>
+                  <dt className="text-stone-600">Listed On</dt>
+                  <dd className="font-semibold text-stone-900">{new Date(product.timestamp).toLocaleDateString()}</dd>
+                </>
+              )}
+            </dl>
+          </div>
+        </section>
       </main>
 
-      {/* Enhanced Footer */}
-      <footer className="bg-white mt-16 rounded-none border-t border-stone-200">
-        <div className="max-w-7xl mx-auto px-4 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Company Info */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-brand-navy rounded-xl flex items-center justify-center">
-                  <FaStore className="text-white text-lg" />
-                </div>
-                <div>
-                  <h2 className="text-title text-brand-navy">SkyMarket</h2>
-                  <p className="text-caption text-stone-500">
-                    Premium Marketplace
-                  </p>
-                </div>
-              </div>
-              <p className="text-body text-stone-700 leading-relaxed">
-                Your trusted marketplace for premium products. We connect buyers
-                and sellers in a secure, modern platform designed for the
-                digital age.
-              </p>
-              <div className="flex gap-3">
-                {[
-                  { Icon: FaFacebook, label: "Facebook" },
-                  { Icon: FaTwitter, label: "Twitter" },
-                  { Icon: FaInstagram, label: "Instagram" },
-                  { Icon: FaLinkedin, label: "LinkedIn" },
-                ].map(({ Icon, label }) => (
-                  <button
-                    key={label}
-                    aria-label={`Visit our ${label} page`}
-                    className="w-10 h-10 rounded-lg bg-stone-100 hover:bg-stone-200 flex items-center justify-center transition-colors"
-                  >
-                    <Icon className="text-stone-600" />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Quick Links */}
-            <div>
-              <h3 className="text-title text-brand-navy mb-4">Quick Links</h3>
-              <ul className="space-y-2">
-                {[
-                  "Browse Products",
-                  "Categories",
-                  "Deals & Offers",
-                  "New Arrivals",
-                  "Best Sellers",
-                ].map((link) => (
-                  <li key={link}>
-                    <Link
-                      to="/"
-                      className="text-body text-stone-700 hover:text-brand-sky transition-colors"
-                    >
-                      {link}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Customer Service */}
-            <div>
-              <h3 className="text-title text-brand-navy mb-4">
-                Customer Service
-              </h3>
-              <ul className="space-y-2">
-                {[
-                  "Help Center",
-                  "Contact Us",
-                  "Shipping Info",
-                  "Returns",
-                  "Size Guide",
-                ].map((link) => (
-                  <li key={link}>
-                    <Link
-                      to="/"
-                      className="text-body text-stone-700 hover:text-brand-sky transition-colors"
-                    >
-                      {link}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Contact Info */}
-            <div>
-              <h3 className="text-title text-brand-navy mb-4">
-                Get in Touch
-              </h3>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <FaMapMarkerAlt className="text-stone-500" />
-                  <span className="text-body text-stone-700">
-                    Berlin, Germany
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <FaPhone className="text-stone-500" />
-                  <span className="text-body text-stone-700">
-                    +49 (0) 123 456 789
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <FaEnvelope className="text-stone-500" />
-                  <span className="text-body text-stone-700">
-                    hello@skymarket.com
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-6">
-                <h4 className="text-body font-medium text-brand-navy mb-2">
-                  Newsletter
-                </h4>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    placeholder="Your email"
-                    aria-label="Email address for newsletter"
-                    className="flex-1 px-3 py-2 text-body border border-stone-200 bg-stone-50 text-brand-navy rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-sky"
-                  />
-                  <AnimatedButton
-                    variant="primary"
-                    size="sm"
-                    aria-label="Subscribe to newsletter"
-                  >
-                    <FaRocket />
-                  </AnimatedButton>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom Bar */}
-          <div className="border-t border-stone-200 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-caption text-stone-500">
-              © {new Date().getFullYear()} SkyMarket. All rights reserved.
-            </p>
-            <div className="flex items-center gap-6 text-caption">
-              <Link
-                to="/privacy"
-                className="text-stone-500 hover:text-brand-sky transition-colors"
-              >
-                Privacy Policy
-              </Link>
-              <Link
-                to="/terms"
-                className="text-stone-500 hover:text-brand-sky transition-colors"
-              >
-                Terms of Service
-              </Link>
-              <Link
-                to="/cookies"
-                className="text-stone-500 hover:text-brand-sky transition-colors"
-              >
-                Cookie Policy
-              </Link>
-            </div>
-          </div>
+      <footer className="border-t border-stone-200 bg-stone-50">
+        <div className="mx-auto max-w-6xl px-4 py-5 text-caption text-stone-600">
+          © {new Date().getFullYear()} SkyMarket. All rights reserved.
         </div>
       </footer>
 

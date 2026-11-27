@@ -21,7 +21,7 @@ const ExportCSVButton = ({ data, headers, filename = "data.csv" }) => {
   return (
     <button
       onClick={handleExport}
-      className="bg-brand-mint text-brand-navy hover:bg-brand-navy hover:text-white px-3 py-2.5 rounded-lg flex items-center gap-1.5 text-sm font-semibold transition-colors shadow-sm"
+      className="bg-white border border-stone-300 text-stone-800 hover:bg-stone-50 px-3 py-2.5 rounded-lg flex items-center gap-1.5 text-sm font-semibold transition-colors shadow-sm"
     >
       <FaDownload /> Export CSV
     </button>

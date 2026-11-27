@@ -17,6 +17,7 @@ const ProductToggles = ({ formData, setFormData, canEdit }) => (
       // A sold product's status is driven by "Mark as Sold Out"; flipping it
       // here would leave sold_out/sold_at behind on an "available" product.
       disabled={!canEdit || isProductSold(formData)}
+      valueLabel={isProductSold(formData) ? "Sold" : undefined}
     />
 
     <ToggleSwitch

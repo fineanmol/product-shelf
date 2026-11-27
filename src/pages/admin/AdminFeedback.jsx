@@ -43,6 +43,11 @@ const AdminFeedback = () => {
         setFeedback([]);
       }
       setLoading(false);
+    }, (err) => {
+      // Without an error callback a refused read left the spinner forever.
+      console.error("Failed to load feedback:", err);
+      showToast("❌ Failed to load feedback");
+      setLoading(false);
     });
 
     // Log admin feedback view
@@ -135,39 +140,39 @@ const AdminFeedback = () => {
 
   const getStatusIcon = (status) => {
     const icons = {
-      todo: <FaClock className="text-blue-500" />,
-      "in progress": <FaTools className="text-yellow-500" />,
-      resolved: <FaCheckCircle className="text-green-500" />,
-      "not required": <FaTimes className="text-gray-500" />,
+      todo: <FaClock className="text-brand-sky" />,
+      "in progress": <FaTools className="text-brand-warn" />,
+      resolved: <FaCheckCircle className="text-brand-mint" />,
+      "not required": <FaTimes className="text-stone-500" />,
     };
-    return icons[status] || <FaClock className="text-blue-500" />;
+    return icons[status] || <FaClock className="text-brand-sky" />;
   };
 
   const getStatusColor = (status) => {
     const colors = {
-      todo: "bg-blue-100 text-blue-800",
-      "in progress": "bg-yellow-100 text-yellow-800",
-      resolved: "bg-green-100 text-green-800",
-      "not required": "bg-gray-100 text-gray-800",
+      todo: "bg-brand-tint text-brand-sky",
+      "in progress": "bg-brand-warn-tint text-brand-warn",
+      resolved: "bg-brand-success-tint text-brand-mint-text",
+      "not required": "bg-stone-100 text-stone-800",
     };
-    return colors[status] || "bg-blue-100 text-blue-800";
+    return colors[status] || "bg-brand-tint text-brand-sky";
   };
 
   const getPriorityColor = (priority) => {
     const colors = {
-      low: "bg-gray-100 text-gray-800",
-      medium: "bg-blue-100 text-blue-800",
-      high: "bg-orange-100 text-orange-800",
-      urgent: "bg-red-100 text-red-800",
+      low: "bg-stone-100 text-stone-800",
+      medium: "bg-brand-tint text-brand-sky",
+      high: "bg-brand-warn-tint text-brand-warn",
+      urgent: "bg-brand-danger-tint text-brand-danger",
     };
-    return colors[priority] || "bg-gray-100 text-gray-800";
+    return colors[priority] || "bg-stone-100 text-stone-800";
   };
 
   const getTypeIcon = (type) => {
     return type === "feature" ? (
-      <FaLightbulb className="text-yellow-500" />
+      <FaLightbulb className="text-brand-warn" />
     ) : (
-      <FaBug className="text-red-500" />
+      <FaBug className="text-brand-danger" />
     );
   };
 
@@ -175,8 +180,8 @@ const AdminFeedback = () => {
     return (
       <div className="flex items-center justify-center min-h-64">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <div className="text-gray-600">Loading feedback...</div>
+          <div className="w-8 h-8 border-4 border-brand-sky border-t-transparent rounded-full animate-spin"></div>
+          <div className="text-stone-600">Loading feedback...</div>
         </div>
       </div>
     );
@@ -190,11 +195,11 @@ const AdminFeedback = () => {
           {/* Search */}
           <div className="flex-1 min-w-64">
             <div className="relative">
-              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+              <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-stone-400" />
               <input
                 type="text"
                 placeholder="Search feedback..."
-                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-sky"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -203,7 +208,7 @@ const AdminFeedback = () => {
 
           {/* Type Filter */}
           <select
-            className="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-sky"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
           >
@@ -214,7 +219,7 @@ const AdminFeedback = () => {
 
           {/* Status Filter */}
           <select
-            className="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-sky"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -227,7 +232,7 @@ const AdminFeedback = () => {
 
           {/* Priority Filter */}
           <select
-            className="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-sky"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
           >
@@ -242,11 +247,11 @@ const AdminFeedback = () => {
 
       {/* Feedback List */}
       <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-        <div className="bg-gray-50 border-b p-6">
+        <div className="bg-stone-50 border-b p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-semibold text-gray-900">All Feedback</h3>
-              <p className="text-gray-600 text-sm">
+              <h3 className="text-base font-bold text-stone-900">All Feedback</h3>
+              <p className="text-stone-600 text-sm">
                 Total: {feedback.length} | Filtered: {filteredFeedback.length}
               </p>
             </div>
@@ -254,42 +259,42 @@ const AdminFeedback = () => {
         </div>
 
         {filteredFeedback.length === 0 ? (
-          <div className="p-8 text-center text-gray-500">
-            <FaExclamationTriangle className="text-4xl mx-auto mb-4 text-gray-300" />
+          <div className="p-8 text-center text-stone-500">
+            <FaExclamationTriangle className="text-4xl mx-auto mb-4 text-stone-300" />
             <p>No feedback found</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-stone-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">
                     Feedback
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">
                     Details
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-stone-200">
                 {filteredFeedback.map((item) => (
-                  <tr key={item.id} className="hover:bg-gray-50">
+                  <tr key={item.id} className="hover:bg-stone-50">
                     <td className="px-6 py-4">
                       <div className="flex items-start gap-3">
                         <div className="flex-shrink-0 mt-1">
                           {getTypeIcon(item.type)}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="font-medium text-gray-900 truncate">
+                          <div className="font-medium text-stone-900 truncate">
                             {item.title}
                           </div>
-                          <div className="text-sm text-gray-500 line-clamp-2">
+                          <div className="text-sm text-stone-500 line-clamp-2">
                             {item.description}
                           </div>
                           <div className="flex items-center gap-2 mt-2">
@@ -301,7 +306,7 @@ const AdminFeedback = () => {
                               <FaFlag className="inline mr-1" />
                               {item.priority}
                             </span>
-                            <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-medium">
+                            <span className="px-2 py-1 bg-stone-100 text-stone-700 rounded-full text-xs font-medium">
                               <FaTag className="inline mr-1" />
                               {item.category}
                             </span>
@@ -313,12 +318,12 @@ const AdminFeedback = () => {
                     <td className="px-6 py-4">
                       <div className="text-sm space-y-1">
                         {item.email && (
-                          <div className="flex items-center gap-1 text-gray-600">
+                          <div className="flex items-center gap-1 text-stone-600">
                             <FaUser className="text-xs" />
                             <span>{item.email}</span>
                           </div>
                         )}
-                        <div className="flex items-center gap-1 text-gray-600">
+                        <div className="flex items-center gap-1 text-stone-600">
                           <FaCalendar className="text-xs" />
                           <span>
                             {new Date(item.timestamp).toLocaleDateString()}
@@ -346,7 +351,7 @@ const AdminFeedback = () => {
                             updateFeedbackStatus(item.id, e.target.value)
                           }
                           disabled={updatingStatus === item.id}
-                          className="text-sm border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
+                          className="text-sm border rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-brand-sky disabled:opacity-50"
                         >
                           <option value="todo">Todo</option>
                           <option value="in progress">In Progress</option>
@@ -356,7 +361,7 @@ const AdminFeedback = () => {
 
                         <button
                           onClick={() => setSelectedFeedback(item)}
-                          className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                          className="text-brand-sky hover:text-brand-sky text-sm font-medium"
                         >
                           View
                         </button>
@@ -380,10 +385,10 @@ const AdminFeedback = () => {
         >
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-hidden">
             {/* Modal Header */}
-            <div className="relative bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-white">
+            <div className="relative bg-gradient-to-r from-brand-sky to-brand-sky p-6 text-white">
               <button
                 onClick={() => setSelectedFeedback(null)}
-                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm flex items-center justify-center text-white hover:text-gray-100 transition-all duration-200"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm flex items-center justify-center text-white hover:text-stone-100 transition-all duration-200"
                 aria-label="Close modal"
               >
                 <FaTimes className="text-lg" />
@@ -398,18 +403,18 @@ const AdminFeedback = () => {
                     <span
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${
                         selectedFeedback.type === "feature"
-                          ? "bg-yellow-100 text-yellow-800"
-                          : "bg-red-100 text-red-800"
+                          ? "bg-brand-warn-tint text-brand-warn"
+                          : "bg-brand-danger-tint text-brand-danger"
                       }`}
                     >
                       {selectedFeedback.type === "feature" ? (
                         <>
-                          <FaLightbulb className="text-yellow-500" />
+                          <FaLightbulb className="text-brand-warn" />
                           Feature Request
                         </>
                       ) : (
                         <>
-                          <FaBug className="text-red-500" />
+                          <FaBug className="text-brand-danger" />
                           Bug Report
                         </>
                       )}
@@ -462,20 +467,20 @@ const AdminFeedback = () => {
                     <FaFlag className="text-sm" />
                     {selectedFeedback.priority} Priority
                   </div>
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 text-gray-700">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-stone-100 text-stone-700">
                     <FaTag className="text-sm" />
                     {selectedFeedback.category}
                   </div>
                 </div>
 
                 {/* Description Section */}
-                <div className="bg-gray-50 rounded-xl p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <div className="bg-stone-50 rounded-xl p-6">
+                  <h3 className="text-lg font-semibold text-stone-900 mb-4 flex items-center gap-2">
                     <div className="w-2 h-2 bg-brand-sky rounded-full"></div>
                     Description
                   </h3>
                   <div className="prose max-w-none">
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-wrap text-base">
+                    <p className="text-stone-700 leading-relaxed whitespace-pre-wrap text-base">
                       {selectedFeedback.description}
                     </p>
                   </div>
@@ -485,20 +490,20 @@ const AdminFeedback = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Contact Information */}
                   {selectedFeedback.email && (
-                    <div className="bg-blue-50 rounded-xl p-5">
-                      <h3 className="text-sm font-semibold text-blue-900 mb-3 uppercase tracking-wide">
+                    <div className="bg-brand-tint rounded-xl p-5">
+                      <h3 className="text-sm font-semibold text-brand-sky mb-3 uppercase tracking-wide">
                         Contact Information
                       </h3>
                       <div className="space-y-2">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                            <FaUser className="text-blue-600 text-sm" />
+                          <div className="w-8 h-8 bg-brand-tint rounded-lg flex items-center justify-center">
+                            <FaUser className="text-brand-sky text-sm" />
                           </div>
                           <div>
-                            <div className="text-xs text-blue-600 font-medium">
+                            <div className="text-xs text-brand-sky font-medium">
                               Email
                             </div>
-                            <div className="text-blue-900 font-medium">
+                            <div className="text-brand-sky font-medium">
                               {selectedFeedback.email}
                             </div>
                           </div>
@@ -508,20 +513,20 @@ const AdminFeedback = () => {
                   )}
 
                   {/* Timeline */}
-                  <div className="bg-green-50 rounded-xl p-5">
-                    <h3 className="text-sm font-semibold text-green-900 mb-3 uppercase tracking-wide">
+                  <div className="bg-brand-success-tint rounded-xl p-5">
+                    <h3 className="text-sm font-semibold text-brand-mint-text mb-3 uppercase tracking-wide">
                       Timeline
                     </h3>
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                          <FaCalendar className="text-green-600 text-sm" />
+                        <div className="w-8 h-8 bg-brand-success-tint rounded-lg flex items-center justify-center">
+                          <FaCalendar className="text-brand-mint text-sm" />
                         </div>
                         <div>
-                          <div className="text-xs text-green-600 font-medium">
+                          <div className="text-xs text-brand-mint font-medium">
                             Submitted
                           </div>
-                          <div className="text-green-900 font-medium">
+                          <div className="text-brand-mint-text font-medium">
                             {new Date(
                               selectedFeedback.timestamp
                             ).toLocaleString("en-US", {
@@ -537,14 +542,14 @@ const AdminFeedback = () => {
 
                       {selectedFeedback.updatedAt && (
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                            <FaClock className="text-green-600 text-sm" />
+                          <div className="w-8 h-8 bg-brand-success-tint rounded-lg flex items-center justify-center">
+                            <FaClock className="text-brand-mint text-sm" />
                           </div>
                           <div>
-                            <div className="text-xs text-green-600 font-medium">
+                            <div className="text-xs text-brand-mint font-medium">
                               Last Updated
                             </div>
-                            <div className="text-green-900 font-medium">
+                            <div className="text-brand-mint-text font-medium">
                               {new Date(
                                 selectedFeedback.updatedAt
                               ).toLocaleString("en-US", {
@@ -564,29 +569,29 @@ const AdminFeedback = () => {
 
                 {/* Technical Details */}
                 {selectedFeedback.url && (
-                  <div className="bg-amber-50 rounded-xl p-5">
-                    <h3 className="text-sm font-semibold text-amber-900 mb-3 uppercase tracking-wide flex items-center gap-2">
-                      <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                  <div className="bg-brand-warn-tint rounded-xl p-5">
+                    <h3 className="text-sm font-semibold text-brand-warn mb-3 uppercase tracking-wide flex items-center gap-2">
+                      <div className="w-2 h-2 bg-brand-warn rounded-full"></div>
                       Technical Details
                     </h3>
                     <div className="space-y-3">
                       <div>
-                        <div className="text-xs text-amber-600 font-medium mb-1">
+                        <div className="text-xs text-brand-warn font-medium mb-1">
                           Page URL
                         </div>
-                        <div className="bg-white rounded-lg p-3 border border-amber-200">
-                          <code className="text-sm text-gray-700 break-all">
+                        <div className="bg-white rounded-lg p-3 border border-brand-sunshine">
+                          <code className="text-sm text-stone-700 break-all">
                             {selectedFeedback.url}
                           </code>
                         </div>
                       </div>
                       {selectedFeedback.userAgent && (
                         <div>
-                          <div className="text-xs text-amber-600 font-medium mb-1">
+                          <div className="text-xs text-brand-warn font-medium mb-1">
                             User Agent
                           </div>
-                          <div className="bg-white rounded-lg p-3 border border-amber-200">
-                            <code className="text-xs text-gray-600 break-all">
+                          <div className="bg-white rounded-lg p-3 border border-brand-sunshine">
+                            <code className="text-xs text-stone-600 break-all">
                               {selectedFeedback.userAgent}
                             </code>
                           </div>
@@ -598,18 +603,18 @@ const AdminFeedback = () => {
               </div>
 
               {/* Modal Footer */}
-              <div className="border-t border-gray-200 bg-gray-50 px-6 py-4">
+              <div className="border-t border-stone-200 bg-stone-50 px-6 py-4">
                 <div className="flex items-center justify-between">
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-stone-500">
                     Feedback ID:{" "}
-                    <code className="text-xs bg-gray-200 px-2 py-1 rounded">
+                    <code className="text-xs bg-stone-200 px-2 py-1 rounded">
                       {selectedFeedback.id}
                     </code>
                   </div>
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setSelectedFeedback(null)}
-                      className="px-6 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-xl transition-colors duration-200"
+                      className="px-6 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-700 font-medium rounded-xl transition-colors duration-200"
                     >
                       Close
                     </button>

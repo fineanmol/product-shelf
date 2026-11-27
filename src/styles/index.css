@@ -278,7 +278,8 @@ a:not([class]):hover {
 /* Enhanced Button base styles */
 button {
   cursor: pointer;
-  border: none;
+  /* No "border: none": it wipes Tailwind's border-style, so .border classes
+     drew nothing. Preflight already gives buttons a zero-width border. */
   background: none;
   font-family: inherit;
   transition: all 0.3s ease;

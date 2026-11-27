@@ -7,7 +7,7 @@ const StatusBadge = ({ status, visible = true }) => {
       return {
         icon: <FaTimesCircle />,
         text: 'Hidden',
-        className: 'status-badge bg-gray-100 text-gray-600 border-gray-200'
+        className: 'status-badge bg-stone-100 text-stone-600 border-stone-200'
       };
     }
 

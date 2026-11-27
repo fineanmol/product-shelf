@@ -4,40 +4,42 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Misty blue palette (redesign, Nov 2026). Token names are kept so
+        // every existing class picks up the new colours; the values changed:
+        //   navy  -> slate ink        sky   -> dusty blue (primary action)
+        //   mint  -> sage (success)   coral -> muted rust (deals, danger)
+        //   sunshine -> pale sand (reserved)
+        // All are dark enough for white text, so "bg-brand-sky text-white"
+        // and "hover:bg-brand-mint" buttons stay readable (WCAG AA).
         brand: {
-          navy: "#314855",
-          sky: "#5cc3e8",
-          sunshine: "#ffdb00",
-          mint: "#79ceb8",
-          coral: "#e95f5c",
-          // Text-safe variants of sky/mint: a real Lighthouse audit found the
-          // base brand-sky/brand-mint colors fail WCAG AA as text (2.01:1 and
-          // 1.76:1 against white/stone-50; need 4.5:1). These darkened
-          // variants keep the same hue for text-only use (buttons, labels,
-          // active tab state) while backgrounds/icons keep using the base
-          // brand colors, where contrast rules don't apply.
-          "sky-text": "#0c6d92",
-          "mint-text": "#1a6b50",
+          navy: "#2b3440",
+          sky: "#3f6e8c",
+          sunshine: "#f1e6c8",
+          mint: "#2f6b55",
+          coral: "#a6532f",
+          "sky-text": "#3f6e8c",
+          "mint-text": "#2f6b55",
+          mist: "#8db3cc",
+          tint: "#e7eff5",
+          // Status colours (text on white passes WCAG AA; tints are fills).
+          danger: "#a93f3f",
+          "danger-tint": "#f6e3e1",
+          "success-tint": "#e2f0ea",
+          warn: "#7a5418",
+          "warn-tint": "#f6eed9",
         },
-        // Warm-neutral scale (slight navy tint, not pure gray) used for the
-        // calm, restrained aesthetic across the redesigned pages instead of
-        // Tailwind's default cool grays.
+        // Cool grey-blue neutrals. 500+ pass WCAG AA as text on white/50.
         stone: {
-          50: "#faf9f7",
-          100: "#f4f2ef",
-          200: "#e8e6e1",
-          300: "#d4d1ca",
-          400: "#a8a49a",
-          // 500/600 darkened from the original redesign values (#8593a0 /
-          // #6b7a87) -- a real Lighthouse audit found both failed WCAG AA
-          // (2.99:1 and 4.19:1 against stone-50/white; need 4.5:1) for
-          // normal-size text. These pass with margin on both backgrounds
-          // while keeping the same warm-navy hue.
-          500: "#61707d",
-          600: "#5c6f7c",
-          700: "#4b5f6c",
-          800: "#314855",
-          900: "#24343e",
+          50: "#f6f8fa",
+          100: "#eef2f5",
+          200: "#e3e8ee",
+          300: "#cfd7df",
+          400: "#94a0ac",
+          500: "#64707d",
+          600: "#5a6672",
+          700: "#4f5b68",
+          800: "#3a4552",
+          900: "#2b3440",
         },
       },
       fontSize: {
@@ -54,9 +56,9 @@ module.exports = {
       boxShadow: {
         // Soft, single-layer shadows -- restrained, not the heavy multi-layer
         // "glass glow" the old system used.
-        "soft": "0 1px 2px rgba(49, 72, 85, 0.06), 0 1px 3px rgba(49, 72, 85, 0.08)",
-        "soft-md": "0 2px 8px rgba(49, 72, 85, 0.08)",
-        "soft-lg": "0 4px 16px rgba(49, 72, 85, 0.1)",
+        "soft": "0 1px 2px rgba(43, 52, 64, 0.06), 0 1px 3px rgba(43, 52, 64, 0.08)",
+        "soft-md": "0 2px 8px rgba(43, 52, 64, 0.08)",
+        "soft-lg": "0 4px 16px rgba(43, 52, 64, 0.1)",
       },
       borderRadius: {
         "xl2": "1.25rem",
