@@ -1,86 +1,80 @@
 // Share utility functions for consistent sharing across the app
+import { currencySymbols } from "./utils";
+import { showToast } from "./showToast";
 
-/**
- * Handle sharing with multiple fallback methods
- * 1. Native Web Share API (mobile)
- * 2. Clipboard API (modern browsers)
- * 3. Manual text selection fallback
- * 4. Alert with URL (last resort)
- */
-export const handleShare = async (shareData) => {
-  const { title, text, url } = shareData;
-
-  // Method 1: Try native Web Share API (works great on mobile)
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title,
-        text,
-        url,
-      });
-      return { success: true, method: "native" };
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        console.log("Native share failed, trying clipboard...", error);
-      } else {
-        return { success: false, method: "native", error: "User cancelled" };
-      }
-    }
-  }
-
-  // Method 2: Try Clipboard API
+// Copies text, using the async Clipboard API where allowed and the old
+// execCommand route otherwise. Returns true when the text was copied.
+const copyToClipboard = async (text) => {
   if (navigator.clipboard && window.isSecureContext) {
     try {
-      const shareText = `${title}\n\n${text}\n\n${url}`;
-      await navigator.clipboard.writeText(shareText);
-      return {
-        success: true,
-        method: "clipboard",
-        message: "Link copied to clipboard!",
-      };
+      await navigator.clipboard.writeText(text);
+      return true;
     } catch (error) {
-      console.log("Clipboard API failed, trying text selection...", error);
+      console.warn("Clipboard API failed, trying execCommand", error);
     }
   }
-
-  // Method 3: Fallback - Create temporary input for text selection
   try {
-    const shareText = `${title}\n\n${text}\n\n${url}`;
     const textArea = document.createElement("textarea");
-    textArea.value = shareText;
+    textArea.value = text;
+    textArea.setAttribute("readonly", "");
     textArea.style.position = "fixed";
-    textArea.style.left = "-999999px";
-    textArea.style.top = "-999999px";
+    textArea.style.opacity = "0";
     document.body.appendChild(textArea);
-    textArea.focus();
     textArea.select();
-
-    const successful = document.execCommand("copy");
+    const copied = document.execCommand("copy");
     document.body.removeChild(textArea);
-
-    if (successful) {
-      return {
-        success: true,
-        method: "selection",
-        message: "Link copied to clipboard!",
-      };
-    }
+    return copied;
   } catch (error) {
-    console.log("Text selection fallback failed:", error);
+    console.warn("execCommand copy failed", error);
+    return false;
+  }
+};
+
+/**
+ * Share via the native share sheet (phones, some desktops); otherwise copy the
+ * link. Results:
+ *   { success: true,  method: "native" }
+ *   { success: true,  method: "clipboard", message }
+ *   { success: false, cancelled: true }          user closed the share sheet
+ *   { success: false, url }                      nothing worked; show the url
+ */
+export const handleShare = async ({ title, text, url }) => {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return { success: true, method: "native" };
+    } catch (error) {
+      // Closing the share sheet is not an error and must not fall through to
+      // copying (or the user gets a surprise "copied" toast).
+      if (error?.name === "AbortError") return { success: false, cancelled: true };
+      console.warn("Native share failed, copying the link instead", error);
+    }
   }
 
-  // Method 4: Last resort - show alert with URL
-  const shareText = `${title}\n\n${text}\n\n${url}`;
-  alert(`Share this link:\n\n${shareText}`);
-  return { success: true, method: "alert", message: "Share link displayed" };
+  // Copy just the link: it pastes cleanly anywhere and previews in chat apps.
+  if (await copyToClipboard(url)) {
+    return { success: true, method: "clipboard", message: "Link copied to clipboard!" };
+  }
+  return { success: false, url };
 };
 
 /**
  * Create a shareable product URL
  */
-export const createProductShareUrl = (productId) => {
-  const baseUrl = window.location.origin;
-  return `${baseUrl}/product/${productId}`;
+export const createProductShareUrl = (productId) => `${window.location.origin}/product/${productId}`;
+
+// Short share text, e.g. "Very Good headphones for €89 on SkyMarket!".
+export const buildProductShareData = (product) => {
+  const symbol = currencySymbols[product.currency] || "€";
+  const condition = product.condition || product.age;
+  const description = (product.description || "").trim();
+  const lines = [`Check out this ${condition ? `${condition} ` : ""}item for ${symbol}${product.price} on SkyMarket!`];
+  if (description) lines.push(description.length > 100 ? `${description.substring(0, 100)}...` : description);
+  return {
+    title: `${product.title} - SkyMarket`,
+    text: lines.join("\n\n"),
+    url: createProductShareUrl(product.id),
+  };
 };
 
 /**
@@ -91,39 +85,33 @@ export const shareProduct = async (product) => {
     console.error("No product provided for sharing");
     return { success: false, error: "No product data" };
   }
+  return handleShare(buildProductShareData(product));
+};
 
-  const shareUrl = createProductShareUrl(product.id);
-
-  const shareData = {
-    title: `${product.title} - SkyMarket`,
-    text: `Check out this ${product.condition || product.age || "item"} for ${product.currency ? (product.currency === 'EUR' ? '€' : product.currency === 'USD' ? '$' : product.currency) : '€'}${
-      product.price
-    } on SkyMarket!\n\n${product.description?.substring(0, 100)}${
-      product.description?.length > 100 ? "..." : ""
-    }`,
-    url: shareUrl,
-  };
-
-  return await handleShare(shareData);
+/**
+ * Share a product and tell the user what happened. Every share button calls
+ * this so they all behave the same.
+ */
+export const shareProductWithFeedback = async (product) => {
+  const result = await shareProduct(product);
+  if (result.success && result.message) showToast(`🔗 ${result.message}`);
+  else if (!result.success && !result.cancelled) {
+    showToast(result.url ? `Copy this link: ${result.url}` : "❌ Could not share product. Please try again.");
+  }
+  return result;
 };
 
 /**
  * Share the general marketplace
  */
-export const shareMarketplace = async () => {
-  const shareData = {
+export const shareMarketplace = async () =>
+  handleShare({
     title: "SkyMarket - Your Trusted Marketplace",
     text: "Discover amazing products at great prices on SkyMarket!",
     url: window.location.origin,
-  };
-
-  return await handleShare(shareData);
-};
+  });
 
 /**
  * Generic share function for any content
  */
-export const shareContent = async (title, text, url = window.location.href) => {
-  const shareData = { title, text, url };
-  return await handleShare(shareData);
-};
+export const shareContent = async (title, text, url = window.location.href) => handleShare({ title, text, url });
