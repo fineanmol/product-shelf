@@ -1,7 +1,8 @@
 // src/pages/admin/sales-report.jsx
 //
 // Admin "Sales Report" page: lists every sold product (status === 'sold')
-// with its sale price, sale date and internal notes, plus a totals summary.
+// with its sale price, shipping cost, net, sale date and internal notes,
+// plus totals.
 //
 // Sale date reliability: going forward, products are expected to carry a
 // `sold_at` timestamp set at the moment they're marked sold. Older products
@@ -16,7 +17,7 @@ import ExportCSVButton from "../../components/shared/ExportCSVButton";
 import { getCurrentUserRole } from "../../utils/permissions";
 import { getSoldProducts } from "../../services/productsService";
 import { currencySymbols, normalizePrice } from "../../utils/utils";
-import { resolveSoldPrice } from "../../utils/soldState";
+import { resolveSoldPrice, resolveSoldShipping, resolveSoldNet } from "../../utils/soldState";
 import { showToast } from "../../utils/showToast";
 
 const formatMoney = (amount, currency) => {
@@ -68,6 +69,8 @@ const SalesReport = () => {
       return {
         product,
         soldPrice: resolveSoldPrice(product),
+        shipping: resolveSoldShipping(product),
+        net: resolveSoldNet(product),
         listPrice: normalizePrice(product.price),
         saleTimestamp: timestamp,
         saleDateApprox: approx,
@@ -110,17 +113,27 @@ const SalesReport = () => {
   // as a single total, but stays correct if that ever changes.
   const totals = useMemo(() => {
     const byCurrency = {};
-    for (const { product, soldPrice } of rows) {
+    for (const { product, soldPrice, shipping, net } of rows) {
       const currency = product.currency || "EUR";
-      byCurrency[currency] = (byCurrency[currency] || 0) + soldPrice;
+      const t = byCurrency[currency] || { sold: 0, shipping: 0, net: 0 };
+      t.sold += soldPrice;
+      t.shipping += shipping;
+      t.net += net;
+      byCurrency[currency] = t;
     }
     return byCurrency;
   }, [rows]);
+  const totalOf = (key) =>
+    Object.entries(totals)
+      .map(([currency, t]) => formatMoney(t[key], currency))
+      .join(" + ");
 
   const csvData = useMemo(() => {
-    return sortedRows.map(({ product, soldPrice, listPrice, saleTimestamp, saleDateApprox }) => ({
+    return sortedRows.map(({ product, soldPrice, shipping, net, listPrice, saleTimestamp, saleDateApprox }) => ({
       title: product.title || "",
       sold_price: soldPrice,
+      shipping,
+      net,
       list_price: listPrice,
       currency: product.currency || "EUR",
       sold_date: saleTimestamp ? new Date(saleTimestamp).toLocaleDateString() : "",
@@ -130,7 +143,7 @@ const SalesReport = () => {
     }));
   }, [sortedRows]);
 
-  const csvHeaders = ["title", "sold_price", "list_price", "currency", "sold_date", "approx_date", "admin_note", "seller"];
+  const csvHeaders = ["title", "sold_price", "shipping", "net", "list_price", "currency", "sold_date", "approx_date", "admin_note", "seller"];
 
   if (loading) {
     return (
@@ -193,6 +206,8 @@ const SalesReport = () => {
                         Sold Price {sortIcon("price")}
                       </span>
                     </th>
+                    <th className="px-4 py-3 text-left font-semibold text-stone-600 text-xs uppercase tracking-wide">Shipping</th>
+                    <th className="px-4 py-3 text-left font-semibold text-stone-600 text-xs uppercase tracking-wide">Net</th>
                     <th
                       className="px-4 py-3 text-left font-semibold text-stone-600 text-xs uppercase tracking-wide cursor-pointer select-none"
                       onClick={() => handleSort("date")}
@@ -212,7 +227,7 @@ const SalesReport = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
-                  {sortedRows.map(({ product, soldPrice, listPrice, saleTimestamp, saleDateApprox }) => (
+                  {sortedRows.map(({ product, soldPrice, shipping, net, listPrice, saleTimestamp, saleDateApprox }) => (
                     <tr key={product.id} className="hover:bg-stone-50/60 transition-colors">
                       <td className="px-4 py-3 max-w-[260px]">
                         <p className="font-semibold text-stone-900 truncate text-sm" title={product.title}>
@@ -229,6 +244,12 @@ const SalesReport = () => {
                             {formatMoney(listPrice, product.currency)}
                           </span>
                         )}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-stone-700">
+                        {shipping > 0 ? formatMoney(shipping, product.currency) : <span className="text-stone-400">—</span>}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap font-semibold text-stone-900">
+                        {formatMoney(net, product.currency)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-stone-700">
                         {saleTimestamp ? (
@@ -270,10 +291,10 @@ const SalesReport = () => {
                     <td className="px-4 py-3 font-semibold text-stone-900">
                       Total ({sortedRows.length} {sortedRows.length === 1 ? "item" : "items"})
                     </td>
-                    <td className="px-4 py-3 font-bold text-brand-navy" colSpan={isSuperAdmin ? 4 : 3}>
-                      {Object.entries(totals)
-                        .map(([currency, amount]) => formatMoney(amount, currency))
-                        .join(" + ")}
+                    <td className="px-4 py-3 font-bold text-brand-navy whitespace-nowrap">{totalOf("sold")}</td>
+                    <td className="px-4 py-3 font-semibold text-stone-700 whitespace-nowrap">{totalOf("shipping")}</td>
+                    <td className="px-4 py-3 font-bold text-stone-900 whitespace-nowrap" colSpan={isSuperAdmin ? 4 : 3}>
+                      {totalOf("net")}
                     </td>
                   </tr>
                 </tfoot>

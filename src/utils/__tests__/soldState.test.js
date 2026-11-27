@@ -5,6 +5,8 @@ import {
   clearSoldFields,
   withoutSoldFields,
   resolveSoldPrice,
+  resolveSoldShipping,
+  resolveSoldNet,
   toDateInputValue,
   fromDateInputValue,
 } from "../soldState";
@@ -26,11 +28,11 @@ describe("soldState", () => {
   });
 
   it("clears every sold field", () => {
-    expect(clearSoldFields("reserved")).toEqual({ sold_out: false, status: "reserved", sold_at: null, sold_price: null });
+    expect(clearSoldFields("reserved")).toEqual({ sold_out: false, status: "reserved", sold_at: null, sold_price: null, sold_shipping: null });
   });
 
   it("strips sold fields for duplicates", () => {
-    expect(withoutSoldFields({ title: "x", sold_out: true, sold_at: 1, sold_price: 5 })).toEqual({ title: "x" });
+    expect(withoutSoldFields({ title: "x", sold_out: true, sold_at: 1, sold_price: 5, sold_shipping: 2 })).toEqual({ title: "x" });
   });
 
   it("uses sold_price when set, else the listing price", () => {
@@ -67,5 +69,26 @@ describe("buildProductPayload sold handling", () => {
   it("passes null clears through when un-marking sold", () => {
     const payload = buildProductPayload({ title: "A", price: 50, sold_out: false, status: "available", sold_at: null, sold_price: null }, null, false);
     expect(payload).toMatchObject({ status: "available", sold_out: false, sold_at: null, sold_price: null });
+  });
+});
+
+describe("shipping and net", () => {
+  it("treats a sold price of 0 as given away, not as missing", () => {
+    expect(resolveSoldPrice({ price: 9, sold_price: 0 })).toBe(0);
+  });
+
+  it("computes net as sold price minus shipping", () => {
+    expect(resolveSoldShipping({ sold_shipping: 7.69 })).toBe(7.69);
+    expect(resolveSoldNet({ price: 59.9, sold_price: 33, sold_shipping: 7.69 })).toBe(25.31);
+    expect(resolveSoldNet({ price: 10, sold_price: 10 })).toBe(10);
+  });
+
+  it("payload keeps 0 and normalises shipping, empty stays unrecorded", () => {
+    const p = buildProductPayload({ title: "A", price: 5, status: "sold", sold_price: 0, sold_shipping: "€5.80" }, null, false);
+    expect(p.sold_price).toBe(0);
+    expect(p.sold_shipping).toBe(5.8);
+    const q = buildProductPayload({ title: "A", price: 5, status: "sold", sold_price: "", sold_shipping: "" }, null, false);
+    expect(q.sold_price).toBeNull();
+    expect(q.sold_shipping).toBeNull();
   });
 });

@@ -520,7 +520,30 @@ const ProductFormFields = ({
                       placeholder={safeValue(formData.price)}
                     />
                   </div>
-                  <p className="text-xs text-stone-500 mt-1">Leave empty to use the listing price.</p>
+                  <p className="text-xs text-stone-500 mt-1">What the buyer paid. Leave empty to use the listing price.</p>
+                </div>
+                <div className="col-span-2 sm:col-span-1">
+                  <label htmlFor="sold_shipping" className="block text-sm font-medium text-stone-700 mb-2">
+                    Shipping Cost
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 text-sm">
+                      {currencySymbols[formData.currency] || "€"}
+                    </span>
+                    <input
+                      id="sold_shipping"
+                      type="number"
+                      name="sold_shipping"
+                      min="0"
+                      step="0.01"
+                      value={safeValue(formData.sold_shipping)}
+                      onChange={handleChange}
+                      disabled={!canEdit}
+                      className={`w-full pl-8 pr-4 py-3 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky focus:border-transparent ${disabledClass}`}
+                      placeholder="0.00"
+                    />
+                  </div>
+                  <p className="text-xs text-stone-500 mt-1">What you paid to ship it. Empty if picked up.</p>
                 </div>
               </div>
             )}

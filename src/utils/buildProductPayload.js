@@ -8,7 +8,10 @@ const soldStateFields = (formData) => {
   if (!isProductSold(formData)) {
     return formData.status === "sold" ? { status: "available" } : {};
   }
-  const soldPrice = normalizePrice(formData.sold_price);
+  // Empty means "not recorded" (report falls back to the listing price);
+  // 0 is kept as a real value (given away / free shipping).
+  const amount = (value) =>
+    value === undefined || value === null || value === "" ? null : normalizePrice(value);
   return {
     sold_out: true,
     status: "sold",
@@ -16,7 +19,8 @@ const soldStateFields = (formData) => {
     // defaulted here: older sold products have no date, and stamping "now"
     // on an unrelated edit would record a wrong sale date as exact.
     sold_at: formData.sold_at || undefined,
-    sold_price: soldPrice > 0 ? soldPrice : null,
+    sold_price: amount(formData.sold_price),
+    sold_shipping: amount(formData.sold_shipping),
   };
 };
 

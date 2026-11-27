@@ -4,7 +4,9 @@
 // `status === "sold"` or `sold_out === true` (older records may only carry
 // one of the two). A sold product also carries:
 //   - sold_at:    ms timestamp of the sale (set when marked sold, editable)
-//   - sold_price: what it actually sold for (falls back to the listing price)
+//   - sold_price: what the buyer paid (falls back to the listing price); 0 is
+//                 a real value (given away)
+//   - sold_shipping: what the seller paid to ship it, if anything
 import { normalizePrice } from "./utils";
 
 export const isProductSold = (product) =>
@@ -25,21 +27,29 @@ export const clearSoldFields = (status = "available") => ({
   status,
   sold_at: null,
   sold_price: null,
+  sold_shipping: null,
 });
 
 // Copy of `product` with every sold field removed, for duplicating a listing.
 export const withoutSoldFields = (product) => {
   // eslint-disable-next-line no-unused-vars
-  const { sold_out, sold_at, sold_price, ...rest } = product;
+  const { sold_out, sold_at, sold_price, sold_shipping, ...rest } = product;
   return rest;
 };
 
-// Price the product actually sold for: sold_price when recorded, else the
-// listing price.
-export const resolveSoldPrice = (product) => {
-  const sold = normalizePrice(product?.sold_price);
-  return sold > 0 ? sold : normalizePrice(product?.price);
-};
+const isRecorded = (value) => value !== undefined && value !== null && value !== "";
+
+// Price the product actually sold for: sold_price when recorded (0 included,
+// e.g. given away), else the listing price.
+export const resolveSoldPrice = (product) =>
+  isRecorded(product?.sold_price) ? normalizePrice(product.sold_price) : normalizePrice(product?.price);
+
+// Shipping the seller paid for this sale (0 when none recorded).
+export const resolveSoldShipping = (product) => normalizePrice(product?.sold_shipping);
+
+// What the seller kept: sold price minus shipping.
+export const resolveSoldNet = (product) =>
+  Math.round((resolveSoldPrice(product) - resolveSoldShipping(product)) * 100) / 100;
 
 const pad = (n) => String(n).padStart(2, "0");
 
